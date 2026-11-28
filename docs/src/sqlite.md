@@ -64,3 +64,37 @@ fs.put_file("rows.parquet", "/main/users.parquet", mode="append")
 Omit `mode="append"` to replace existing rows. The destination table must already
 exist. See [Backend configuration and types](backends.md) for type mappings and
 [How to manage tables and metadata caches](how-to-manage.md) for table creation.
+
+## Write batches with retry keys
+
+Use `SQLiteTableSink` to create a table with durable write positions and retry keys:
+
+```python
+import pyarrow as pa
+from fsspec_db import SQLiteTableSink
+
+sink = SQLiteTableSink("app.db", "events")
+batch = pa.record_batch({"name": ["Ada"], "score": [1.0]})
+with sink.open_writer(batch.schema) as writer:
+    writer.write_batch(batch, expected_position=0, key="import-001")
+    receipt = writer.commit()
+```
+
+Save `receipt.progress` as the durable position. To resume, open in append mode:
+
+```python
+with sink.open_writer(batch.schema, mode="append") as writer:
+    writer.write_batch(batch, expected_position=0, key="import-001")
+    writer.finish()
+```
+
+The repeated batch returns its stored receipt without inserting another row.
+Use `finish()` when the table is complete. A clean context exit commits and closes;
+use `close()` or `abort()` to discard pending batches.
+
+Before a commit, persist `dataclasses.asdict(writer.recovery_token)` with the source
+checkpoint. After a process restart, reconstruct `SQLiteRecoveryToken(**saved_token)`
+and call `sink.resolve(token)` to check whether the publication committed.
+If no marker is found, resolution raises `unknown_outcome`; confirm the old writer has
+stopped before reopening and replaying the same batch keys and positions.
+See the [sink reference](sqlite-sink.md) for supported types and concurrency behavior.

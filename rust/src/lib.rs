@@ -28,6 +28,10 @@ pub use path::{DataFormat, DbFacet, DbPath, DbPathKind};
 pub use postgres::PostgresDatabase;
 pub use registry::{factories, register, DatabaseFsFactory};
 pub use sql::{insert_sql, quote_identifier, select_sql, SelectOptions};
+pub use sqlite::sink::{
+    SqliteBatchReceipt, SqlitePublicationReceipt, SqliteRecoveryToken, SqliteSinkOptions,
+    SqliteTableSink, SqliteTableWriter,
+};
 pub use sqlite::SqliteDatabase;
 pub use types::{
     ColumnInfo, ConstraintInfo, ConstraintKind, Dialect, IndexInfo, RelationInfo, RelationKind,

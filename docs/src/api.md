@@ -38,6 +38,16 @@ classes expose `query(sql, params=None)` for `pyarrow.Table` results and
    :show-inheritance:
 ```
 
+## SQLite Table Sink
+
+The [SQLite sink reference](sqlite-sink.md) describes positioned writes,
+publication receipts, and recovery.
+
+```{eval-rst}
+.. automodule:: fsspec_db.sink
+   :members:
+```
+
 ## PostgreSQL Backend
 
 ```{eval-rst}
