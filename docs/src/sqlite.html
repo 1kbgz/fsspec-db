@@ -27,7 +27,7 @@
     <script src="../../_static/js/custom.js?v=956e5d78"></script>
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
-    <link rel="next" title="How to connect PostgreSQL or MySQL" href="sql-backends.html" />
+    <link rel="next" title="SQLite table sink reference" href="sqlite-sink.html" />
     <link rel="prev" title="Browse a SQLite database as a filesystem" href="tutorial.html" />
     <script>
       (function () {
@@ -85,6 +85,11 @@
   <li class="fd-tree-item">
     <a class="fd-link fd-current" href="#">
       <span class="fd-link-text">How to read and write SQLite data</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="sqlite-sink.html">
+      <span class="fd-link-text">SQLite table sink reference</span>
     </a>
   </li>
   <li class="fd-tree-item">
@@ -162,6 +167,9 @@
   <li class="fd-toc-item" data-depth="1">
     <a href="#import-a-parquet-file">Import a Parquet file</a>
   </li>
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#write-batches-with-retry-keys">Write batches with retry keys</a>
+  </li>
 </ul>
 </div>
   </div>
@@ -227,6 +235,35 @@ context discards a native write instead of committing it.</p>
 exist. See <a class="reference internal" href="backends.html"><span class="std std-doc">Backend configuration and types</span></a> for type mappings and
 <a class="reference internal" href="how-to-manage.html"><span class="std std-doc">How to manage tables and metadata caches</span></a> for table creation.</p>
 </section>
+<section id="write-batches-with-retry-keys">
+<h2>Write batches with retry keys<a class="headerlink" href="#write-batches-with-retry-keys" title="Link to this heading">¶</a></h2>
+<p>Use <code class="docutils literal notranslate"><span class="pre">SQLiteTableSink</span></code> to create a table with durable write positions and retry keys:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">pyarrow</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pa</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fsspec_db</span><span class="w"> </span><span class="kn">import</span> <span class="n">SQLiteTableSink</span>
+
+<span class="n">sink</span> <span class="o">=</span> <span class="n">SQLiteTableSink</span><span class="p">(</span><span class="s2">"app.db"</span><span class="p">,</span> <span class="s2">"events"</span><span class="p">)</span>
+<span class="n">batch</span> <span class="o">=</span> <span class="n">pa</span><span class="o">.</span><span class="n">record_batch</span><span class="p">({</span><span class="s2">"name"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"Ada"</span><span class="p">],</span> <span class="s2">"score"</span><span class="p">:</span> <span class="p">[</span><span class="mf">1.0</span><span class="p">]})</span>
+<span class="k">with</span> <span class="n">sink</span><span class="o">.</span><span class="n">open_writer</span><span class="p">(</span><span class="n">batch</span><span class="o">.</span><span class="n">schema</span><span class="p">)</span> <span class="k">as</span> <span class="n">writer</span><span class="p">:</span>
+    <span class="n">writer</span><span class="o">.</span><span class="n">write_batch</span><span class="p">(</span><span class="n">batch</span><span class="p">,</span> <span class="n">expected_position</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="s2">"import-001"</span><span class="p">)</span>
+    <span class="n">receipt</span> <span class="o">=</span> <span class="n">writer</span><span class="o">.</span><span class="n">commit</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>Save <code class="docutils literal notranslate"><span class="pre">receipt.progress</span></code> as the durable position. To resume, open in append mode:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">with</span> <span class="n">sink</span><span class="o">.</span><span class="n">open_writer</span><span class="p">(</span><span class="n">batch</span><span class="o">.</span><span class="n">schema</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"append"</span><span class="p">)</span> <span class="k">as</span> <span class="n">writer</span><span class="p">:</span>
+    <span class="n">writer</span><span class="o">.</span><span class="n">write_batch</span><span class="p">(</span><span class="n">batch</span><span class="p">,</span> <span class="n">expected_position</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="s2">"import-001"</span><span class="p">)</span>
+    <span class="n">writer</span><span class="o">.</span><span class="n">finish</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>The repeated batch returns its stored receipt without inserting another row.
+Use <code class="docutils literal notranslate"><span class="pre">finish()</span></code> when the table is complete. A clean context exit commits and closes;
+use <code class="docutils literal notranslate"><span class="pre">close()</span></code> or <code class="docutils literal notranslate"><span class="pre">abort()</span></code> to discard pending batches.</p>
+<p>Before a commit, persist <code class="docutils literal notranslate"><span class="pre">dataclasses.asdict(writer.recovery_token)</span></code> with the source
+checkpoint. After a process restart, reconstruct <code class="docutils literal notranslate"><span class="pre">SQLiteRecoveryToken(**saved_token)</span></code>
+and call <code class="docutils literal notranslate"><span class="pre">sink.resolve(token)</span></code> to check whether the publication committed.
+If no marker is found, resolution raises <code class="docutils literal notranslate"><span class="pre">unknown_outcome</span></code>; confirm the old writer has
+stopped before reopening and replaying the same batch keys and positions.
+See the <a class="reference internal" href="sqlite-sink.html"><span class="std std-doc">sink reference</span></a> for supported types and concurrency behavior.</p>
+</section>
 </section>
 
 
@@ -239,10 +276,10 @@ exist. See <a class="reference internal" href="backends.html"><span class="std s
       <span class="fd-pagination-title">Browse a SQLite database as a filesystem</span>
     </span>
   </a>
-  <a class="fd-pagination-card fd-pagination-next" href="sql-backends.html" title="Next: How to connect PostgreSQL or MySQL">
+  <a class="fd-pagination-card fd-pagination-next" href="sqlite-sink.html" title="Next: SQLite table sink reference">
     <span class="fd-pagination-text">
       <span class="fd-pagination-label">Next</span>
-      <span class="fd-pagination-title">How to connect PostgreSQL or MySQL</span>
+      <span class="fd-pagination-title">SQLite table sink reference</span>
     </span>
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="m9 18 6-6-6-6"/></svg>
   </a>
@@ -270,6 +307,9 @@ exist. See <a class="reference internal" href="backends.html"><span class="std s
   </li>
   <li class="fd-toc-item" data-depth="1">
     <a href="#import-a-parquet-file">Import a Parquet file</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#write-batches-with-retry-keys">Write batches with retry keys</a>
   </li>
 </ul>
 
