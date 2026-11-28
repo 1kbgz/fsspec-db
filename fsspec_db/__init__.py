@@ -8,6 +8,7 @@ from .mysql import MySQLDatabaseFileSystem
 from .odbc import OdbcDatabase, OdbcDatabaseFileSystem
 from .postgres import PostgresDatabaseFileSystem
 from .python import PyDatabaseFileSystem
+from .sink import SQLiteBatchReceipt, SQLitePublicationReceipt, SQLiteRecoveryToken, SQLiteSinkOptions, SQLiteTableSink, SQLiteTableWriter
 from .spec import (
     AbstractDatabase,
     AbstractDatabaseFileSystem,
@@ -42,7 +43,13 @@ __all__ = [
     "RelationInfo",
     "SQLAlchemyDatabase",
     "SQLAlchemyDatabaseFileSystem",
+    "SQLiteBatchReceipt",
     "SQLiteDatabaseFileSystem",
+    "SQLitePublicationReceipt",
+    "SQLiteRecoveryToken",
+    "SQLiteSinkOptions",
+    "SQLiteTableSink",
+    "SQLiteTableWriter",
     "SchemaInfo",
     "__version__",
     "linked_to_libfsspec",

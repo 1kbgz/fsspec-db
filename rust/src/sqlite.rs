@@ -1,3 +1,5 @@
+pub mod sink;
+
 use std::collections::{BTreeMap, BTreeSet};
 use std::str::FromStr;
 use std::sync::{mpsc::sync_channel, mpsc::SyncSender, Arc};

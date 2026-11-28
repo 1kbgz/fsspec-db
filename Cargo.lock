@@ -288,6 +288,10 @@ name = "arrow-schema"
 version = "60.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3e7574c4175cc731e0d26a8384bc25d455c5e220250988a772c1af843592444b"
+dependencies = [
+ "serde",
+ "serde_core",
+]
 
 [[package]]
 name = "arrow-select"
@@ -852,19 +856,24 @@ checksum = "42703706b716c37f96a77aea830392ad231f44c9e9a67872fa5548707e11b11c"
 
 [[package]]
 name = "fsspec_data"
-version = "0.9.0"
+version = "0.10.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "99d1989f15b5b60b009e4da183ca9a9cb73a3d34bb1662b285fb1509cb01c77c"
+checksum = "605071e8ffd436bc6b259a4776e96b93ae05aef31fd373ed33152ed8ca00a005"
 dependencies = [
  "arrow",
  "arrow-avro",
+ "arrow-schema",
  "bytes",
  "fsspec_rs",
  "futures",
+ "futures-timer",
  "parquet",
  "serde",
  "serde_json",
+ "sha2 0.10.9",
  "thiserror",
+ "tokio-util",
+ "uuid",
 ]
 
 [[package]]
@@ -872,32 +881,39 @@ name = "fsspec_db"
 version = "0.7.1"
 dependencies = [
  "arrow",
+ "arrow-schema",
  "csv-core",
  "fsspec_data",
  "fsspec_rs",
  "futures-util",
  "parquet",
+ "serde",
  "serde_json",
+ "sha2 0.10.9",
  "sqlparser",
  "sqlx",
  "tokio",
+ "uuid",
 ]
 
 [[package]]
 name = "fsspec_db_py"
 version = "0.7.1"
 dependencies = [
+ "fsspec_data",
  "fsspec_db",
  "fsspec_rs",
  "fsspec_sys",
  "pyo3",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
 name = "fsspec_rs"
-version = "0.3.0"
+version = "0.4.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1255e82fe05d791d8c402fbc4e75a25697ff389076e2166720a24c426d81825c"
+checksum = "3a233bc2258b9c327c09a28b7a512729b26422fcaf4477356400f6250dc06af7"
 dependencies = [
  "async-trait",
  "bytes",
@@ -911,9 +927,9 @@ dependencies = [
 
 [[package]]
 name = "fsspec_sys"
-version = "0.3.0"
+version = "0.4.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4e9debcbe6f2fc00a037ffccabecdc8b0af9a306c3ad4ac8889768735a00bf8a"
+checksum = "c4bd81f9634ca412159eb53b76b842b91fd84ad4e70e1407208001304def0c6e"
 dependencies = [
  "fsspec_rs",
 ]
@@ -926,6 +942,7 @@ checksum = "9a31d2a3fbaaeb2af2368bbdd904aa8e812d3c04a1ee10d3171f52d556e5d0a3"
 dependencies = [
  "futures-channel",
  "futures-core",
+ "futures-executor",
  "futures-io",
  "futures-sink",
  "futures-task",
@@ -998,6 +1015,12 @@ name = "futures-task"
 version = "0.3.34"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "cd417de3d1d015fc3bfd2b1ea46dfc7bab72ef86f1cc7cc9c78e728b34a6d1fd"
+
+[[package]]
+name = "futures-timer"
+version = "3.0.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "af43fadb8a98512d547e37b4e92e0ced13e205c061b87b4623eff01d918d6968"
 
 [[package]]
 name = "futures-util"
@@ -2928,6 +2951,7 @@ dependencies = [
  "bytes",
  "futures-core",
  "futures-sink",
+ "futures-util",
  "libc",
  "pin-project-lite",
  "tokio",
@@ -3094,6 +3118,7 @@ version = "1.29.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3c14b15dffa2f4bd712103e857140aa04a4f2ff6e955c77d7eb8e53ee02a3b64"
 dependencies = [
+ "getrandom 0.4.3",
  "js-sys",
  "wasm-bindgen",
 ]
