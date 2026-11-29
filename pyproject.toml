@@ -174,6 +174,7 @@ verbose = true
 abi3 = true
 module = "fsspec_db"
 path = "."
+env = { PYO3_BUILD_EXTENSION_MODULE = "1" }
 
 # libfsspec from the installed fsspec_rs package; the extension registers its protocols there.
 [[tool.hatch.build.hooks.hatch-rs.artifacts]]
