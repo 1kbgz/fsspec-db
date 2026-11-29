@@ -11,22 +11,18 @@ crate-type = ["cdylib"]
 
 [dependencies]
 fsspec_db = { path = "./rust", version = "*" }
-<<<<<<< before updating
 fsspec_data = "0.10.0"
 serde_json = "1"
 serde = "1"
 fsspec_rs = "0.4.1"
 fsspec_sys = { version = "0.4.1", optional = true }
-pyo3 = { version = "0.30.1", features = ["abi3", "extension-module", "multiple-pymethods"] }
+pyo3 = { version = "0.30.1", features = ["abi3", "multiple-pymethods"] }
 
 [features]
 default = ["capi"]
 # Register in the shared libfsspec; `direct` keeps a registry inside this extension (Pyodide).
 capi = ["dep:fsspec_sys"]
 direct = []
-=======
-pyo3 = { version = "0.29.2", features = ["abi3", "multiple-pymethods"] }
->>>>>>> after updating
 
 [profile.release]
 panic = 'abort'
