@@ -78,6 +78,12 @@ develop = [
 
 [project.scripts]
 
+[project.entry-points."fsspec_data.sources"]
+"db+sqlite" = "fsspec_db.data_registry:open_sqlite_source"
+
+[project.entry-points."fsspec_data.sinks"]
+"db+sqlite" = "fsspec_db.data_registry:open_sqlite_sink"
+
 [project.entry-points."fsspec.specs"]
 "db+mysql" = "fsspec_db.mysql.MySQLDatabaseFileSystem"
 "db+postgres" = "fsspec_db.postgres.PostgresDatabaseFileSystem"
