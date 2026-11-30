@@ -73,3 +73,19 @@ mapping and its limits.
 
 Database overwrite writes replace table contents. Use `"ab"` or `mode="append"`
 to preserve existing rows.
+
+## Data-source and sink URLs
+
+With fsspec-data's source/sink registry installed, SQLite is discovered through
+`fsspec_data.sources` and `fsspec_data.sinks` entry points:
+
+```python
+from fsspec_data import open_source, open_sink
+
+source, path = open_source("db+sqlite://app.db/main/orders")
+sink = open_sink("db+sqlite://app.db/main/orders")
+```
+
+Sink URLs use logical table names without an encoding suffix. The sink can target
+a table that does not exist yet; opening a create writer performs creation. Writer
+options accept `SQLiteSinkOptions` or a mapping with the same fields.

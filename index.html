@@ -166,6 +166,9 @@
   <li class="fd-toc-item" data-depth="1">
     <a href="#reference-and-explanation">Reference and explanation</a>
   </li>
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#data-source-and-sink-urls">Data-source and sink URLs</a>
+  </li>
 </ul>
 </div>
   </div>
@@ -212,6 +215,20 @@ mapping and its limits.</p>
 <p>Database overwrite writes replace table contents. Use <code class="docutils literal notranslate"><span class="pre">&quot;ab&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">mode=&quot;append&quot;</span></code>
 to preserve existing rows.</p>
 </section>
+<section id="data-source-and-sink-urls">
+<h2>Data-source and sink URLs<a class="headerlink" href="#data-source-and-sink-urls" title="Link to this heading">¶</a></h2>
+<p>With fsspec-data’s source/sink registry installed, SQLite is discovered through
+<code class="docutils literal notranslate"><span class="pre">fsspec_data.sources</span></code> and <code class="docutils literal notranslate"><span class="pre">fsspec_data.sinks</span></code> entry points:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">fsspec_data</span><span class="w"> </span><span class="kn">import</span> <span class="n">open_source</span><span class="p">,</span> <span class="n">open_sink</span>
+
+<span class="n">source</span><span class="p">,</span> <span class="n">path</span> <span class="o">=</span> <span class="n">open_source</span><span class="p">(</span><span class="s2">"db+sqlite://app.db/main/orders"</span><span class="p">)</span>
+<span class="n">sink</span> <span class="o">=</span> <span class="n">open_sink</span><span class="p">(</span><span class="s2">"db+sqlite://app.db/main/orders"</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Sink URLs use logical table names without an encoding suffix. The sink can target
+a table that does not exist yet; opening a create writer performs creation. Writer
+options accept <code class="docutils literal notranslate"><span class="pre">SQLiteSinkOptions</span></code> or a mapping with the same fields.</p>
+</section>
 </section>
 
 
@@ -248,6 +265,9 @@ to preserve existing rows.</p>
   </li>
   <li class="fd-toc-item" data-depth="1">
     <a href="#reference-and-explanation">Reference and explanation</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#data-source-and-sink-urls">Data-source and sink URLs</a>
   </li>
 </ul>
 
