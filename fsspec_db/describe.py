@@ -132,7 +132,8 @@ class DatabaseDataSource(DataSource):
     def invalidate_cache(self, path: str | None = None) -> None:
         _cache(self, "schemas").clear()
         _cache(self, "statistics").clear()
-        super().invalidate_cache(path)
+        # Continue to the filesystem cache, past DataSource's no-op default.
+        super(DataSource, self).invalidate_cache(path)
 
     def _column_statistics(self, relation: str) -> dict[str, dict[str, Any]]:
         cache = _cache(self, "statistics")
