@@ -2,12 +2,22 @@
 
 use pyo3::exceptions::PyRuntimeError;
 use pyo3::prelude::*;
+use pyo3::types::PyCapsule;
 
 /// Whether the protocols went into the shared `libfsspec` rather than a registry
 /// compiled into this extension.
 pub const LINKED_TO_LIBFSSPEC: bool = cfg!(feature = "capi");
 
-pub fn register() -> PyResult<()> {
+pub fn register(py: Python<'_>) -> PyResult<()> {
+    let module = py.import("fsspec_data.fsspec_data")?;
+    let capsule = module.getattr("_registry_v1")?;
+    let handle = capsule
+        .cast::<PyCapsule>()?
+        .pointer_checked(Some(c"fsspec_data.registry.v1"))?
+        .cast::<fsspec_data::registry_abi::Handle>();
+    // The named capsule owns a v1 handle. Installation retains it in this module.
+    unsafe { fsspec_data::registry_abi::install_shared_registry(handle.as_ref()) }
+        .map_err(|e| PyRuntimeError::new_err(e.to_string()))?;
     #[cfg(feature = "capi")]
     fsspec_sys::use_shared_registry();
     ::fsspec_db::factories()
