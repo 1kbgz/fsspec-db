@@ -197,6 +197,9 @@
   <li class="fd-toc-item" data-depth="1">
     <a href="#ddl-and-cache-controls">DDL and cache controls</a>
   </li>
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#registered-codecs">Registered codecs</a>
+  </li>
 </ul>
 </div>
   </div>
@@ -621,6 +624,20 @@ relations within one schema; cross-schema moves raise <code class="docutils lite
 cache entries, even when a path is supplied. Listing cache options include
 <code class="docutils literal notranslate"><span class="pre">use_listings_cache</span></code>, <code class="docutils literal notranslate"><span class="pre">listings_expiry_time</span></code>, and <code class="docutils literal notranslate"><span class="pre">max_paths</span></code>.</p>
 </section>
+<section id="registered-codecs">
+<h2>Registered codecs<a class="headerlink" href="#registered-codecs" title="Link to this heading">¶</a></h2>
+<p>Relation-data paths resolve filename suffixes through <code class="docutils literal notranslate"><span class="pre">fsspec_data.DEFAULT_REGISTRY</span></code>.
+Custom codecs and compound suffixes are accepted by native and Python adapters.
+SQL definitions retain the reserved <code class="docutils literal notranslate"><span class="pre">.sql</span></code> form. Built-in formats remain available.
+A codec must support encoding for reads and decoding for writes. Decoders that need
+an external schema receive the destination table schema.</p>
+<p>The Python extension installs fsspec-data’s shared C registry when imported, so a
+Python codec registration is visible to native database reads and writes. Register
+codecs explicitly or provide <code class="docutils literal notranslate"><span class="pre">fsspec_data.codecs</span></code> entry points. See the
+<a class="reference external" href="https://github.com/1kbgz/fsspec-data/blob/main/docs/how-to-register-codecs.md">fsspec-data codec guide</a>
+for implementation and discovery contracts. Logical table-sink URLs reject encoding
+suffixes, including registered custom suffixes.</p>
+</section>
 </section>
 
 
@@ -694,6 +711,9 @@ cache entries, even when a path is supplied. Listing cache options include
   </li>
   <li class="fd-toc-item" data-depth="1">
     <a href="#ddl-and-cache-controls">DDL and cache controls</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#registered-codecs">Registered codecs</a>
   </li>
 </ul>
 
