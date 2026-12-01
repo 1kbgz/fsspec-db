@@ -68,7 +68,6 @@ fn decode_with_interchange(
     format: InterchangeFormat,
     schema: Option<SchemaRef>,
 ) -> Result<RecordBatchStream> {
-    let codec = DEFAULT_REGISTRY.get(format)?;
     let options = if format == InterchangeFormat::Arrow {
         StreamOptions {
             batch_size: usize::MAX,
@@ -77,6 +76,7 @@ fn decode_with_interchange(
     } else {
         StreamOptions::default()
     };
+    let codec = DEFAULT_REGISTRY.get(format)?;
     let stream = codec.decode_stream(data, schema, options, CancellationToken::new())?;
     let schema = stream.schema.clone();
     let batches = stream.map(|batch| batch.map_err(interchange_to_arrow));

@@ -33,7 +33,7 @@ classifiers = [
 
 dependencies = [
     "fsspec",
-    "fsspec-data>=0.10.0,<0.11",
+    "fsspec-data>=0.11.0,<0.12",
     "fsspec-rs>=0.4.1,<0.5",
     "pyarrow",
 ]
