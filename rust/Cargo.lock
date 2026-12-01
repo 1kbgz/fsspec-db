@@ -118,6 +118,7 @@ dependencies = [
  "chrono",
  "half",
  "hashbrown 0.17.2",
+ "libc",
  "num-complex",
  "num-integer",
  "num-traits",
@@ -289,6 +290,7 @@ version = "60.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3e7574c4175cc731e0d26a8384bc25d455c5e220250988a772c1af843592444b"
 dependencies = [
+ "bitflags",
  "serde",
  "serde_core",
 ]
@@ -872,14 +874,17 @@ checksum = "42703706b716c37f96a77aea830392ad231f44c9e9a67872fa5548707e11b11c"
 
 [[package]]
 name = "fsspec_data"
-version = "0.10.0"
+version = "0.11.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "605071e8ffd436bc6b259a4776e96b93ae05aef31fd373ed33152ed8ca00a005"
+checksum = "f5507c7ff3e0b4fae72f0c74bd5f8d8daf9e1f6f78166ed9915204da60d07e66"
 dependencies = [
  "arrow",
  "arrow-avro",
  "arrow-schema",
  "bytes",
+ "crc32fast",
+ "csv",
+ "flate2",
  "fsspec_rs",
  "futures",
  "futures-timer",
@@ -887,9 +892,12 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2 0.10.9",
+ "snap",
+ "tempfile",
  "thiserror",
  "tokio-util",
  "uuid",
+ "zstd",
 ]
 
 [[package]]

@@ -317,6 +317,10 @@ def test_native_filesystem_uses_introspection_cache(monkeypatch):
         def __init__(self, *args, **kwargs):
             self.list_calls = 0
             self.info_calls = 0
+            self.invalidations = 0
+
+        def invalidate_cache(self):
+            self.invalidations += 1
 
         def ls(self, path, detail=True):
             self.list_calls += 1
@@ -336,6 +340,18 @@ def test_native_filesystem_uses_introspection_cache(monkeypatch):
 
     assert fs._rust.list_calls == 1
     assert fs._rust.info_calls == 1
+
+    fs.ls("/", refresh=True)
+    fs.info("/main", refresh=True)
+    assert fs._rust.list_calls == 2
+    assert fs._rust.info_calls == 2
+
+    fs.invalidate_cache()
+    fs.ls("/")
+    fs.info("/main")
+    assert fs._rust.list_calls == 3
+    assert fs._rust.info_calls == 3
+    assert fs._rust.invalidations == 3
 
 
 def test_direct_python_filesystem_discards_failed_write():
