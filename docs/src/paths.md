@@ -256,3 +256,18 @@ relations within one schema; cross-schema moves raise `NotImplementedError`.
 `invalidate_cache(path=None)` clears all Python and available Rust introspection
 cache entries, even when a path is supplied. Listing cache options include
 `use_listings_cache`, `listings_expiry_time`, and `max_paths`.
+
+## Registered codecs
+
+Relation-data paths resolve filename suffixes through `fsspec_data.DEFAULT_REGISTRY`.
+Custom codecs and compound suffixes are accepted by native and Python adapters.
+SQL definitions retain the reserved `.sql` form. Built-in formats remain available.
+A codec must support encoding for reads and decoding for writes. Decoders that need
+an external schema receive the destination table schema.
+
+The Python extension installs fsspec-data's shared C registry when imported, so a
+Python codec registration is visible to native database reads and writes. Register
+codecs explicitly or provide `fsspec_data.codecs` entry points. See the
+[fsspec-data codec guide](https://github.com/1kbgz/fsspec-data/blob/main/docs/how-to-register-codecs.md)
+for implementation and discovery contracts. Logical table-sink URLs reject encoding
+suffixes, including registered custom suffixes.

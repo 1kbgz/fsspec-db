@@ -3,7 +3,7 @@ use std::io::{self, Read, Seek, SeekFrom, Write};
 use std::sync::{Arc, Mutex};
 
 use arrow::record_batch::RecordBatch;
-use fsspec_data::{CodecWriter, DataFormat as InterchangeFormat, DEFAULT_REGISTRY};
+use fsspec_data::{CodecWriter, DEFAULT_REGISTRY};
 use fsspec_rs::{FileInfo, FsFile, FsResult};
 
 use crate::database::RecordBatchStream;
@@ -47,15 +47,7 @@ struct FormatEncoder {
 impl FormatEncoder {
     fn new(format: DataFormat, reader: &RecordBatchStream, sink: SharedBuffer) -> Result<Self> {
         let schema = reader.schema();
-        let format = match format {
-            DataFormat::Parquet => InterchangeFormat::Parquet,
-            DataFormat::Arrow => InterchangeFormat::Arrow,
-            DataFormat::Csv => InterchangeFormat::Csv,
-            DataFormat::Jsonl => InterchangeFormat::JsonLines,
-            DataFormat::Sql => Err(DbError::NotSupported(
-                "SQL DDL encoding is handled by DatabaseFs".to_string(),
-            ))?,
-        };
+        let format = format.interchange()?;
         let writer = DEFAULT_REGISTRY
             .get(format)?
             .start_owned_writer(schema, Box::new(sink))?;

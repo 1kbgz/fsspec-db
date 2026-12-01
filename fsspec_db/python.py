@@ -9,15 +9,11 @@ from urllib.parse import parse_qsl, urlsplit
 
 import fsspec
 import pyarrow as pa
-import pyarrow.csv as pacsv
-import pyarrow.json as pajson
-import pyarrow.parquet as pq
-from pyarrow import ipc
+from fsspec_data import DEFAULT_REGISTRY
 
 from .describe import DatabaseDataSource
 from .spec import AbstractDatabase, DatabaseDdlMixin, DeferredDatabaseFile, IntrospectionCacheMixin, _validate_open_mode
 
-_FORMATS = {"arrow", "parquet", "csv", "jsonl", "sql"}
 _FACETS = {"columns", "indexes", "constraints", "depends_on"}
 
 
@@ -205,7 +201,9 @@ class PyDatabaseFileSystem(DatabaseDataSource, DatabaseDdlMixin, IntrospectionCa
         relation = self.db.relation_info(parsed.schema, parsed.relation)
         if relation.kind != "table":
             raise NotImplementedError("database writes require a table path")
-        written = self.db.insert(parsed.schema, parsed.relation, _decode(data, parsed.format), mode)
+        codec = DEFAULT_REGISTRY.get(parsed.format)
+        schema = self.schema(f"/{parsed.schema}/{parsed.relation}") if codec.capabilities.needs_schema else None
+        written = self.db.insert(parsed.schema, parsed.relation, _decode(data, parsed.format, schema), mode)
         self.invalidate_cache(path)
         return written
 
@@ -265,9 +263,12 @@ def _parse_path(path: str) -> _Path:
         return _Path(parts[0], None, "schema", query=query)
     schema, relation = parts[:2]
     if len(parts) == 2:
-        name, dot, extension = relation.rpartition(".")
-        if dot and extension in _FORMATS:
-            return _Path(schema, name, "data", format=extension, query=query)
+        if relation.endswith(".sql"):
+            return _Path(schema, relation[:-4], "data", format="sql", query=query)
+        format = DEFAULT_REGISTRY.from_path(relation)
+        if format is not None:
+            suffix = max((s for s in DEFAULT_REGISTRY.get(format).suffixes if relation.lower().endswith(f".{s}")), key=len)
+            return _Path(schema, relation[: -len(suffix) - 1], "data", format=format.value, query=query)
         return _Path(schema, relation, "relation", query=query)
     if len(parts) == 3 and parts[2] == "definition.sql":
         return _Path(schema, relation, "definition", query=query)
@@ -300,32 +301,12 @@ def _select_sql(dialect: str, path: _Path) -> str:
 
 
 def _encode(table: pa.Table, format: str) -> bytes:
-    sink = pa.BufferOutputStream()
-    if format == "arrow":
-        with ipc.new_stream(sink, table.schema) as writer:
-            writer.write_table(table)
-    elif format == "parquet":
-        pq.write_table(table, sink)
-    elif format == "csv":
-        pacsv.write_csv(table, sink)
-    elif format == "jsonl":
-        return b"".join(json.dumps(row, default=str).encode() + b"\n" for row in table.to_pylist())
-    else:
-        raise ValueError(f"unsupported data format: {format}")
-    return sink.getvalue().to_pybytes()
+    return DEFAULT_REGISTRY.get(format).encode_batches(table.to_batches(), schema=table.schema)
 
 
-def _decode(data: bytes, format: str) -> pa.Table:
-    source = pa.BufferReader(data)
-    if format == "arrow":
-        return ipc.open_stream(source).read_all()
-    if format == "parquet":
-        return pq.read_table(source)
-    if format == "csv":
-        return pacsv.read_csv(source)
-    if format == "jsonl":
-        return pajson.read_json(source)
-    raise ValueError(f"unsupported data format: {format}")
+def _decode(data: bytes, format: str, schema: pa.Schema | None = None) -> pa.Table:
+    decoded = DEFAULT_REGISTRY.get(format).decode_batches(data, schema=schema)
+    return pa.Table.from_batches(decoded.batches, schema=decoded.schema)
 
 
 def _directory(name: str, **extra: Any) -> dict[str, Any]:

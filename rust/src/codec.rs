@@ -10,7 +10,7 @@ use fsspec_data::{
 
 use crate::database::RecordBatchStream;
 use crate::path::DataFormat;
-use crate::{DbError, Result};
+use crate::Result;
 
 pub fn rows_to_arrow(batches: Vec<RecordBatch>) -> Result<RecordBatchStream> {
     let schema = batches
@@ -24,15 +24,7 @@ pub fn rows_to_arrow(batches: Vec<RecordBatch>) -> Result<RecordBatchStream> {
 }
 
 pub fn format_reader(reader: RecordBatchStream, format: &DataFormat) -> Result<Vec<u8>> {
-    match format {
-        DataFormat::Parquet => arrow_to_parquet(reader),
-        DataFormat::Arrow => arrow_to_ipc(reader),
-        DataFormat::Csv => arrow_to_csv(reader),
-        DataFormat::Jsonl => arrow_to_jsonl(reader),
-        DataFormat::Sql => Err(DbError::NotSupported(
-            "SQL DDL encoding is handled by DatabaseFs".to_string(),
-        )),
-    }
+    encode_with_interchange(reader, format.interchange()?)
 }
 
 pub fn arrow_to_parquet(reader: RecordBatchStream) -> Result<Vec<u8>> {
@@ -63,7 +55,7 @@ fn encode_with_interchange(
     Ok(output)
 }
 
-fn decode_with_interchange(
+pub(crate) fn decode_with_interchange(
     data: Vec<u8>,
     format: InterchangeFormat,
     schema: Option<SchemaRef>,

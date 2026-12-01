@@ -7,7 +7,7 @@ mod types;
 
 #[pymodule]
 fn fsspec_db(m: &Bound<PyModule>) -> PyResult<()> {
-    registry::register()?;
+    registry::register(m.py())?;
     m.add_class::<sink::PySqliteSink>()?;
     m.add_class::<sink::PySqliteWriter>()?;
     m.add_function(wrap_pyfunction!(registry::linked_to_libfsspec, m)?)?;

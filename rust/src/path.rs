@@ -9,16 +9,18 @@ pub enum DataFormat {
     Csv,
     Jsonl,
     Sql,
+    Named(String),
 }
 
 impl DataFormat {
-    pub fn extension(&self) -> &'static str {
+    pub fn extension(&self) -> &str {
         match self {
             DataFormat::Parquet => "parquet",
             DataFormat::Arrow => "arrow",
             DataFormat::Csv => "csv",
             DataFormat::Jsonl => "jsonl",
             DataFormat::Sql => "sql",
+            DataFormat::Named(name) => name,
         }
     }
 
@@ -29,8 +31,20 @@ impl DataFormat {
             "csv" => Some(DataFormat::Csv),
             "jsonl" => Some(DataFormat::Jsonl),
             "sql" => Some(DataFormat::Sql),
-            _ => None,
+            name => fsspec_data::DEFAULT_REGISTRY
+                .get(name)
+                .ok()
+                .map(|_| Self::Named(name.into())),
         }
+    }
+
+    pub fn interchange(&self) -> Result<fsspec_data::DataFormat> {
+        if *self == Self::Sql {
+            return Err(DbError::NotSupported(
+                "SQL DDL encoding is handled by DatabaseFs".into(),
+            ));
+        }
+        Ok(fsspec_data::DataFormat::new(self.extension())?)
     }
 }
 
@@ -126,7 +140,7 @@ impl DbPath {
                 query,
             }),
             [schema, relation_part] => {
-                if let Some((relation, format)) = split_relation_format(relation_part) {
+                if let Some((relation, format)) = split_relation_format(relation_part)? {
                     return Ok(Self {
                         schema: Some((*schema).to_string()),
                         relation: Some(relation),
@@ -336,9 +350,32 @@ fn normalize_path(path: &str) -> String {
     }
 }
 
-fn split_relation_format(value: &str) -> Option<(String, DataFormat)> {
-    let (relation, ext) = value.rsplit_once('.')?;
-    Some((relation.to_string(), DataFormat::parse(ext)?))
+fn split_relation_format(value: &str) -> Result<Option<(String, DataFormat)>> {
+    if let Some(relation) = value.strip_suffix(".sql") {
+        return Ok(Some((relation.into(), DataFormat::Sql)));
+    }
+    let Some(format) = fsspec_data::DEFAULT_REGISTRY.from_path(value)? else {
+        return Ok(None);
+    };
+    let descriptor = fsspec_data::DEFAULT_REGISTRY.get(&format)?.descriptor();
+    let lower = value.to_ascii_lowercase();
+    let suffix = descriptor
+        .suffixes
+        .iter()
+        .filter(|s| lower.ends_with(&format!(".{s}")))
+        .max_by_key(|s| s.len())
+        .ok_or_else(|| DbError::InvalidArgument("codec suffix changed during lookup".into()))?;
+    let format = match format {
+        fsspec_data::DataFormat::Arrow => DataFormat::Arrow,
+        fsspec_data::DataFormat::Parquet => DataFormat::Parquet,
+        fsspec_data::DataFormat::Csv => DataFormat::Csv,
+        fsspec_data::DataFormat::JsonLines => DataFormat::Jsonl,
+        format => DataFormat::Named(format.as_str().into()),
+    };
+    Ok(Some((
+        value[..value.len() - suffix.len() - 1].into(),
+        format,
+    )))
 }
 
 #[cfg(test)]

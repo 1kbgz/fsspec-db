@@ -10,7 +10,7 @@ use fsspec_rs::{
     OpenOptions,
 };
 
-use crate::codec::{csv_to_arrow, ipc_to_arrow, jsonl_to_arrow, parquet_to_arrow};
+use crate::codec::decode_with_interchange;
 use crate::database::{Database, DbValue, InsertMode};
 use crate::file::DbFile;
 use crate::path::{DataFormat, DbFacet, DbPath, DbPathKind};
@@ -710,13 +710,14 @@ fn write_bytes_to_database<D: Database>(
         )));
     }
 
-    let reader = match format {
-        DataFormat::Parquet => parquet_to_arrow(data.to_vec())?,
-        DataFormat::Arrow => ipc_to_arrow(data.to_vec())?,
-        DataFormat::Csv => csv_to_arrow(data.to_vec(), arrow_schema(db, schema, relation)?)?,
-        DataFormat::Jsonl => jsonl_to_arrow(data.to_vec(), arrow_schema(db, schema, relation)?)?,
-        DataFormat::Sql => unreachable!(),
+    let format = format.interchange()?;
+    let codec = fsspec_data::DEFAULT_REGISTRY.get(&format)?;
+    let decode_schema = if codec.capabilities().needs_schema {
+        Some(arrow_schema(db, schema, relation)?)
+    } else {
+        None
     };
+    let reader = decode_with_interchange(data.to_vec(), format, decode_schema)?;
     db.insert(schema, relation, reader, mode)
 }
 
