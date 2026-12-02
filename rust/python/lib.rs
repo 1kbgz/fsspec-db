@@ -1,12 +1,14 @@
 use pyo3::prelude::*;
 
 mod database;
+mod dialect;
 mod registry;
 mod sink;
 mod types;
 
 #[pymodule]
 fn fsspec_db(m: &Bound<PyModule>) -> PyResult<()> {
+    dialect::register(m)?;
     registry::register(m.py())?;
     m.add_class::<sink::PySqliteSink>()?;
     m.add_class::<sink::PySqliteWriter>()?;

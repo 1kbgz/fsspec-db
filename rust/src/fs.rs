@@ -22,18 +22,9 @@ use crate::types::{
 };
 use crate::{DbError, Result};
 
-/// The registry protocols for `dialect`, with the one `unstrip_protocol` writes first.
-fn protocols(dialect: Dialect) -> &'static [&'static str] {
-    match dialect {
-        Dialect::Sqlite => &["db+sqlite"],
-        Dialect::Postgres => &["db+postgresql", "db+postgres"],
-        Dialect::MySql => &["db+mysql"],
-        Dialect::Generic => &["db"],
-    }
-}
-
 pub struct DatabaseFs<D> {
     db: Arc<D>,
+    dialect: Dialect,
     introspection_cache: Mutex<IntrospectionCache>,
     location: Option<String>,
 }
@@ -124,13 +115,14 @@ impl IntrospectionCache {
     }
 }
 
-impl<D> DatabaseFs<D> {
+impl<D: Database> DatabaseFs<D> {
     pub fn new(db: D) -> Self {
         Self::with_cache_options(db, IntrospectionCacheOptions::default())
     }
 
     pub fn with_cache_options(db: D, cache_options: IntrospectionCacheOptions) -> Self {
         Self {
+            dialect: db.dialect(),
             db: Arc::new(db),
             introspection_cache: Mutex::new(IntrospectionCache::new(cache_options)),
             location: None,
@@ -161,7 +153,7 @@ where
     D: Database + 'static,
 {
     fn protocol(&self) -> &[&str] {
-        protocols(self.db.dialect())
+        self.dialect.protocols()
     }
 
     /// The inverse of [`strip_protocol`](Self::strip_protocol): puts the database
@@ -421,7 +413,13 @@ where
             DbPathKind::RelationData { format } => {
                 let (schema, relation) = required_relation(&parsed)?;
                 let relation_info = self.db.relation_info(schema, relation)?;
-                relation_data_file(self.db.dialect(), schema, relation, &relation_info, format)
+                relation_data_file(
+                    self.dialect.clone(),
+                    schema,
+                    relation,
+                    &relation_info,
+                    format,
+                )
             }
             DbPathKind::ViewDefinition => {
                 let (schema, relation) = required_relation(&parsed)?;
@@ -456,7 +454,7 @@ where
                 let relation_info = self.db.relation_info(schema, relation)?;
                 if format == DataFormat::Sql {
                     let data = ddl_sql(
-                        self.db.dialect(),
+                        self.dialect.clone(),
                         schema,
                         relation,
                         &relation_info,
@@ -464,7 +462,7 @@ where
                     )?
                     .into_bytes();
                     let mut info = relation_data_file(
-                        self.db.dialect(),
+                        self.dialect.clone(),
                         schema,
                         relation,
                         &relation_info,
@@ -475,11 +473,11 @@ where
                         .insert("size_known".to_string(), "true".to_string());
                     return Ok(Box::new(DbFile::readable(data, info)));
                 }
-                let options = select_options_from_query(&self.db.dialect(), &parsed.query)?;
-                let sql = select_sql(&self.db.dialect(), schema, relation, &options)?;
+                let options = SelectOptions::from_query(&parsed.query)?;
+                let sql = select_sql(&self.dialect, schema, relation, &options)?;
                 let reader = self.db.query(&sql, &[] as &[DbValue])?;
                 let info = relation_data_file(
-                    self.db.dialect(),
+                    self.dialect.clone(),
                     schema,
                     relation,
                     &relation_info,
@@ -642,20 +640,18 @@ where
                     return Ok(Vec::new());
                 }
                 let definition = self.db.view_definition(schema, relation)?;
-                Ok(
-                    crate::sql::view_dependencies(&self.db.dialect(), &definition)
-                        .iter()
-                        .filter(|dependency| {
-                            // Exclude a self-reference to the view itself.
-                            let table = dependency
-                                .rsplit_once('.')
-                                .map(|(_, table)| table)
-                                .unwrap_or(dependency);
-                            table != relation
-                        })
-                        .map(|dependency| depends_on_entry(schema, relation, dependency))
-                        .collect(),
-                )
+                Ok(crate::sql::view_dependencies(&self.dialect, &definition)
+                    .iter()
+                    .filter(|dependency| {
+                        // Exclude a self-reference to the view itself.
+                        let table = dependency
+                            .rsplit_once('.')
+                            .map(|(_, table)| table)
+                            .unwrap_or(dependency);
+                        table != relation
+                    })
+                    .map(|dependency| depends_on_entry(schema, relation, dependency))
+                    .collect())
             }
         }
     }
@@ -920,47 +916,6 @@ fn depends_on_entry(schema: &str, relation: &str, dependency: &str) -> FileInfo 
     info
 }
 
-fn select_options_from_query(
-    dialect: &Dialect,
-    query: &[(String, String)],
-) -> Result<SelectOptions> {
-    let mut options = SelectOptions::default();
-    for (key, value) in query {
-        match key.as_str() {
-            "columns" => {
-                options.columns = value
-                    .split(',')
-                    .filter_map(|column| {
-                        let column = column.trim();
-                        (!column.is_empty()).then(|| column.to_string())
-                    })
-                    .collect();
-            }
-            "limit" => {
-                let limit = value.parse::<u64>().map_err(|_| {
-                    DbError::InvalidArgument(format!("invalid limit query parameter: {value}"))
-                })?;
-                options.limit = Some(limit);
-            }
-            "offset" => {
-                let offset = value.parse::<u64>().map_err(|_| {
-                    DbError::InvalidArgument(format!("invalid offset query parameter: {value}"))
-                })?;
-                options.offset = Some(offset);
-            }
-            "where" => {
-                options.where_clause = Some(crate::sql::validate_predicate(dialect, value)?);
-            }
-            other => {
-                return Err(DbError::InvalidArgument(format!(
-                    "unknown query parameter: {other}"
-                )));
-            }
-        }
-    }
-    Ok(options)
-}
-
 pub(crate) fn arrow_type_for_database_type(data_type: &str) -> DataType {
     let normalized = data_type.to_ascii_lowercase();
     if normalized.contains("bool") {
@@ -1033,6 +988,7 @@ mod tests {
     use crate::types::ConstraintKind;
 
     struct MockDatabase {
+        dialect: Dialect,
         inserts: Mutex<Vec<(String, String, InsertMode, usize)>>,
         queries: Mutex<Vec<String>>,
         batch_reads: Arc<Mutex<usize>>,
@@ -1042,6 +998,7 @@ mod tests {
     impl MockDatabase {
         fn new() -> Self {
             Self {
+                dialect: Dialect::Sqlite,
                 inserts: Mutex::new(Vec::new()),
                 queries: Mutex::new(Vec::new()),
                 batch_reads: Arc::new(Mutex::new(0)),
@@ -1063,6 +1020,54 @@ mod tests {
             )
             .unwrap()
         }
+    }
+
+    #[test]
+    fn registered_dialect_controls_filesystem_protocols_and_queries() {
+        struct Custom;
+        impl crate::SqlDialect for Custom {
+            fn quote_identifier(&self, name: &str) -> Result<String> {
+                Ok(format!("`{}`", name.replace('`', "``")))
+            }
+            fn paginate(
+                &self,
+                sql: String,
+                limit: Option<u64>,
+                offset: Option<u64>,
+            ) -> Result<String> {
+                Ok(format!(
+                    "{} /* custom */",
+                    crate::sql::paginate_sql(&Dialect::Sqlite, sql, limit, offset)?
+                ))
+            }
+        }
+        let registry = crate::DialectRegistry::new();
+        registry
+            .register("custom", vec!["db+custom".into()], Arc::new(Custom), false)
+            .unwrap();
+        let mut db = MockDatabase::new();
+        db.dialect = registry.get("custom").unwrap();
+        let fs = DatabaseFs::new(db);
+        assert_eq!(fs.protocol(), &["db+custom"]);
+        assert_eq!(
+            fs.unstrip_protocol("/main/users"),
+            "db+custom:///main/users"
+        );
+        fs.cat_file(
+            "/main/users.arrow?columns=name&where=id>1&offset=1",
+            None,
+            None,
+        )
+        .unwrap();
+        assert_eq!(
+            fs.database().queries.lock().unwrap()[0],
+            "SELECT `name` FROM `main`.`users` WHERE id > 1 LIMIT -1 OFFSET 1 /* custom */"
+        );
+        registry
+            .register("custom", vec!["db+other".into()], Arc::new(Custom), true)
+            .unwrap();
+        assert_eq!(fs.protocol(), &["db+custom"]);
+        assert_eq!(registry.get("custom").unwrap().protocols(), &["db+other"]);
     }
 
     struct CountingBatchReader {
@@ -1099,7 +1104,7 @@ mod tests {
 
     impl Database for MockDatabase {
         fn dialect(&self) -> Dialect {
-            Dialect::Sqlite
+            self.dialect.clone()
         }
 
         fn list_schemas(&self) -> Result<Vec<SchemaInfo>> {

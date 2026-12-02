@@ -1,5 +1,10 @@
 pub mod codec;
 pub mod database;
+pub mod dialect;
+pub use dialect::{
+    register_dialect, DialectDiscovery, DialectRegistry, RegisteredDialect, SqlDialect,
+    DEFAULT_DIALECTS,
+};
 pub mod error;
 pub mod file;
 pub mod fs;

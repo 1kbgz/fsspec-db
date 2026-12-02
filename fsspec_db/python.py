@@ -12,6 +12,7 @@ import pyarrow as pa
 from fsspec_data import DEFAULT_REGISTRY
 
 from .describe import DatabaseDataSource
+from .dialects import DEFAULT_DIALECTS
 from .spec import AbstractDatabase, DatabaseDdlMixin, DeferredDatabaseFile, IntrospectionCacheMixin, _validate_open_mode
 
 _FACETS = {"columns", "indexes", "constraints", "depends_on"}
@@ -56,8 +57,8 @@ class _WriteBuffer(io.BytesIO):
 class PyDatabaseFileSystem(DatabaseDataSource, DatabaseDdlMixin, IntrospectionCacheMixin, fsspec.AbstractFileSystem):
     """Direct Python filesystem adapter for an :class:`AbstractDatabase`.
 
-    Unlike ``AbstractDatabaseFileSystem``, this class does not call the Rust bridge. It is
-    primarily useful for Python-only backend implementations and conformance testing.
+    Backend methods are called in Python; SQL generation uses the shared native dialect
+    registry. This adapter also supports backend conformance testing.
     """
 
     protocol = "db+python"
@@ -66,6 +67,7 @@ class PyDatabaseFileSystem(DatabaseDataSource, DatabaseDdlMixin, IntrospectionCa
     def __init__(self, db: AbstractDatabase, **storage_options: Any) -> None:
         super().__init__(**storage_options)
         self.db = db
+        self._dialect = DEFAULT_DIALECTS.get(db.dialect())
 
     def ls(self, path: str, detail: bool = True, **kwargs: Any) -> list[dict[str, Any]] | list[str]:
         return self._cached_ls(path, detail, self._ls_uncached, kwargs.get("refresh", False))
@@ -177,7 +179,7 @@ class PyDatabaseFileSystem(DatabaseDataSource, DatabaseDdlMixin, IntrospectionCa
             raise IsADirectoryError(path)
         if parsed.format == "sql":
             raise NotImplementedError("DDL rendering is not supported by the direct Python adapter")
-        sql = _select_sql(self.db.dialect(), parsed)
+        sql = _select_sql(self._dialect, parsed)
         return _encode(self.db.query(sql), parsed.format)
 
     def _read_column_values(self, parsed: _Path) -> bytes:
@@ -188,10 +190,10 @@ class PyDatabaseFileSystem(DatabaseDataSource, DatabaseDdlMixin, IntrospectionCa
         offset = dict(parsed.query).get("offset", "0")
         if not offset.isdigit():
             raise ValueError("offset must be a non-negative integer")
-        dialect = self.db.dialect()
+        dialect = self._dialect
         column = _quote(dialect, parsed.item)
         relation = f"{_quote(dialect, parsed.schema)}.{_quote(dialect, parsed.relation)}"
-        table = self.db.query(f"SELECT DISTINCT {column} FROM {relation} ORDER BY {column} LIMIT {limit} OFFSET {offset}")
+        table = self.db.query(dialect.paginate(f"SELECT DISTINCT {column} FROM {relation} ORDER BY {column}", int(limit), int(offset)))
         return json.dumps(table.column(0).to_pylist(), default=str).encode()
 
     def _write(self, path: str, data: bytes, mode: str) -> int:
@@ -277,27 +279,12 @@ def _parse_path(path: str) -> _Path:
     raise ValueError(f"unsupported database path: {path}")
 
 
-def _quote(dialect: str, name: str) -> str:
-    quote = "`" if dialect == "mysql" else '"'
-    return quote + name.replace(quote, quote * 2) + quote
+def _quote(dialect, name: str) -> str:
+    return dialect.quote_identifier(name)
 
 
-def _select_sql(dialect: str, path: _Path) -> str:
-    options = dict(path.query)
-    columns = options.get("columns")
-    projection = ", ".join(_quote(dialect, item) for item in columns.split(",")) if columns else "*"
-    sql = f"SELECT {projection} FROM {_quote(dialect, path.schema)}.{_quote(dialect, path.relation)}"
-    if where := options.get("where"):
-        sql += f" WHERE {where}"
-    if limit := options.get("limit"):
-        if not limit.isdigit():
-            raise ValueError("limit must be a non-negative integer")
-        sql += f" LIMIT {limit}"
-    if offset := options.get("offset"):
-        if not offset.isdigit():
-            raise ValueError("offset must be a non-negative integer")
-        sql += f" OFFSET {offset}"
-    return sql
+def _select_sql(dialect, path: _Path) -> str:
+    return dialect._select_query(path.schema, path.relation, list(path.query))
 
 
 def _encode(table: pa.Table, format: str) -> bytes:

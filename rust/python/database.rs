@@ -351,6 +351,10 @@ impl PyDatabaseFs {
         })
     }
 
+    fn dialect(&self) -> super::dialect::NativeDialect {
+        super::dialect::NativeDialect(self.inner.database().dialect())
+    }
+
     fn protocol(&self) -> Vec<String> {
         self.inner
             .protocol()
@@ -437,6 +441,10 @@ impl PySqliteDatabaseFs {
         Ok(Self {
             inner: DatabaseFs::new(SqliteDatabase::connect(source).map_err(db_error_to_pyerr)?),
         })
+    }
+
+    fn dialect(&self) -> super::dialect::NativeDialect {
+        super::dialect::NativeDialect(self.inner.database().dialect())
     }
 
     fn protocol(&self) -> Vec<String> {
@@ -557,6 +565,10 @@ impl PyPostgresDatabaseFs {
         })
     }
 
+    fn dialect(&self) -> super::dialect::NativeDialect {
+        super::dialect::NativeDialect(self.inner.database().dialect())
+    }
+
     fn protocol(&self) -> Vec<String> {
         self.inner
             .protocol()
@@ -673,6 +685,10 @@ impl PyMySqlDatabaseFs {
                 .map_err(db_error_to_pyerr)?,
             ),
         })
+    }
+
+    fn dialect(&self) -> super::dialect::NativeDialect {
+        super::dialect::NativeDialect(self.inner.database().dialect())
     }
 
     fn protocol(&self) -> Vec<String> {
@@ -794,15 +810,7 @@ fn insert_mode_as_str(mode: &InsertMode) -> &'static str {
 }
 
 fn parse_dialect(dialect: &str) -> PyResult<Dialect> {
-    match dialect {
-        "generic" => Ok(Dialect::Generic),
-        "sqlite" => Ok(Dialect::Sqlite),
-        "postgres" | "postgresql" => Ok(Dialect::Postgres),
-        "mysql" => Ok(Dialect::MySql),
-        other => Err(PyValueError::new_err(format!(
-            "unknown database dialect: {other}"
-        ))),
-    }
+    Dialect::from_name(dialect).map_err(db_error_to_pyerr)
 }
 
 fn collect_py_vec<T>(
@@ -1037,7 +1045,7 @@ fn pyerr_to_db_error(py: Python<'_>, err: PyErr) -> DbError {
     }
 }
 
-fn db_error_to_pyerr(err: DbError) -> PyErr {
+pub(super) fn db_error_to_pyerr(err: DbError) -> PyErr {
     match err {
         DbError::NotFound(msg) => PyFileNotFoundError::new_err(msg),
         DbError::PermissionDenied(msg) => PyPermissionError::new_err(msg),

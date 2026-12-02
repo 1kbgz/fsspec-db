@@ -303,7 +303,7 @@ impl RecordTable {
         Ok(Some(format!(
             "{} = {}",
             quote_identifier(&self.dialect, &column.name)?,
-            placeholder(&self.dialect, params.len())
+            placeholder(&self.dialect, params.len())?
         )))
     }
 
@@ -322,11 +322,16 @@ impl RecordTable {
             Dialect::Postgres => format!("{quoted} COLLATE \"C\""),
             Dialect::MySql => format!("CAST({quoted} AS BINARY)"),
             Dialect::Generic => quoted,
+            Dialect::Registered(_) => {
+                return Err(DbError::NotSupported(
+                    "record prefixes require a built-in dialect".into(),
+                ))
+            }
         };
         params.push(DbValue::String(prefix.to_string()));
-        let lower = placeholder(&self.dialect, params.len());
+        let lower = placeholder(&self.dialect, params.len())?;
         params.push(DbValue::String(upper));
-        let upper = placeholder(&self.dialect, params.len());
+        let upper = placeholder(&self.dialect, params.len())?;
         Ok(format!("{column} >= {lower} AND {column} < {upper}"))
     }
 
@@ -337,7 +342,7 @@ impl RecordTable {
             .collect::<Result<Vec<_>>>()?;
         let placeholders = (1..=columns.len())
             .map(|index| placeholder(&self.dialect, index))
-            .collect::<Vec<_>>();
+            .collect::<Result<Vec<_>>>()?;
         let (keys, values) = quoted.split_at(self.keys.len());
         let insert = format!(
             "INSERT INTO {} ({}) VALUES ({})",
@@ -346,6 +351,11 @@ impl RecordTable {
             placeholders.join(", ")
         );
         Ok(match self.dialect {
+            Dialect::Registered(_) => {
+                return Err(DbError::NotSupported(
+                    "record upserts require a built-in dialect".into(),
+                ))
+            }
             Dialect::MySql => {
                 let updates = if values.is_empty() {
                     format!("{0} = {0}", keys[0])

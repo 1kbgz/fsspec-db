@@ -78,6 +78,7 @@ pub struct ConstraintInfo {
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum Dialect {
+    Registered(std::sync::Arc<crate::RegisteredDialect>),
     Generic,
     Sqlite,
     Postgres,
@@ -85,12 +86,28 @@ pub enum Dialect {
 }
 
 impl Dialect {
-    pub fn as_str(&self) -> &'static str {
+    pub fn as_str(&self) -> &str {
         match self {
+            Dialect::Registered(d) => d.name(),
             Dialect::Generic => "generic",
             Dialect::Sqlite => "sqlite",
             Dialect::Postgres => "postgres",
             Dialect::MySql => "mysql",
+        }
+    }
+}
+
+impl Dialect {
+    pub fn from_name(name: &str) -> crate::Result<Self> {
+        crate::DEFAULT_DIALECTS.get(name)
+    }
+    pub fn protocols(&self) -> &[&str] {
+        match self {
+            Self::Registered(d) => d.protocols(),
+            Self::Generic => &["db"],
+            Self::Sqlite => &["db+sqlite"],
+            Self::Postgres => &["db+postgresql", "db+postgres"],
+            Self::MySql => &["db+mysql"],
         }
     }
 }
