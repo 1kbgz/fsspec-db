@@ -26,12 +26,15 @@ through metadata paths, SQL, and Parquet.
 refreshing introspection, and deferred writes.
 [Store keyed records](docs/src/records.md) uses tables with a primary key as
 `fsspec.get_mapper` stores.
+[Register a SQL dialect](docs/src/how-to-register-dialects.md) adds quoting,
+placeholders, and pagination for a database adapter.
 
 ## Reference and explanation
 
 Consult [Paths and metadata](docs/src/paths.md),
 [backend configuration and types](docs/src/backends.md),
-[Python backend contracts](docs/src/python-backends.md), and the
+[Python backend contracts](docs/src/python-backends.md),
+[SQL dialect registration](docs/src/dialects.md), and the
 [Python API](docs/src/api.md) for exact behavior.
 Read [Why database objects have filesystem paths](docs/src/concepts.md) for the
 mapping and its limits.

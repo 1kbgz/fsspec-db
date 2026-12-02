@@ -197,8 +197,13 @@ def _ddl_dialect(fs: Any) -> str:
 
 
 def _quote_ddl_identifier(fs: Any, name: str) -> str:
-    quote = "`" if _ddl_dialect(fs) == "mysql" else '"'
-    return quote + name.replace(quote, quote * 2) + quote
+    from .dialects import DEFAULT_DIALECTS
+
+    dialect = getattr(fs, "_dialect", None)
+    if dialect is None:
+        rust = getattr(fs, "_rust", None)
+        dialect = rust.dialect() if hasattr(rust, "dialect") else DEFAULT_DIALECTS.get(_ddl_dialect(fs))
+    return dialect.quote_identifier(name)
 
 
 def _arrow_type_to_sql(data_type: Any) -> str:
@@ -234,7 +239,7 @@ class AbstractDatabase(abc.ABC):
 
     @abc.abstractmethod
     def dialect(self) -> str:
-        """Return ``generic``, ``sqlite``, ``postgres``, ``postgresql``, or ``mysql``."""
+        """Return a registered dialect name (built-ins: generic, sqlite, postgres, mysql)."""
         raise NotImplementedError
 
     @abc.abstractmethod
@@ -293,6 +298,7 @@ class AbstractDatabaseFileSystem(DatabaseDataSource, DatabaseDdlMixin, Introspec
         super().__init__(**storage_options)
         self.db = db
         self._rust = _rust.RustDatabaseFs(db)
+        self._dialect = self._rust.dialect()
 
     def ls(self, path: str, detail: bool = True, **kwargs: Any) -> list[dict[str, Any]] | list[str]:
         return self._cached_ls(path, detail, self._rust.ls, kwargs.get("refresh", False))

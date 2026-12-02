@@ -15,12 +15,53 @@ pub struct SelectOptions {
     pub limit: Option<u64>,
     /// Rows to skip before `limit` applies.
     pub offset: Option<u64>,
-    /// A pre-validated, canonicalized boolean predicate (see [`validate_predicate`]).
+    /// A boolean predicate, validated and canonicalized by [`select_sql`].
     pub where_clause: Option<String>,
+}
+
+impl SelectOptions {
+    pub fn from_query(query: &[(String, String)]) -> Result<SelectOptions> {
+        let mut options = SelectOptions::default();
+        for (key, value) in query {
+            match key.as_str() {
+                "columns" => {
+                    options.columns = value
+                        .split(',')
+                        .filter_map(|column| {
+                            let column = column.trim();
+                            (!column.is_empty()).then(|| column.to_string())
+                        })
+                        .collect();
+                }
+                "limit" => {
+                    let limit = value.parse::<u64>().map_err(|_| {
+                        DbError::InvalidArgument(format!("invalid limit query parameter: {value}"))
+                    })?;
+                    options.limit = Some(limit);
+                }
+                "offset" => {
+                    let offset = value.parse::<u64>().map_err(|_| {
+                        DbError::InvalidArgument(format!("invalid offset query parameter: {value}"))
+                    })?;
+                    options.offset = Some(offset);
+                }
+                "where" => {
+                    options.where_clause = Some(value.clone());
+                }
+                other => {
+                    return Err(DbError::InvalidArgument(format!(
+                        "unknown query parameter: {other}"
+                    )));
+                }
+            }
+        }
+        Ok(options)
+    }
 }
 
 fn sqlparser_dialect(dialect: &Dialect) -> Box<dyn SqlDialect> {
     match dialect {
+        Dialect::Registered(d) => d.implementation.parser(),
         Dialect::Sqlite => Box::new(SQLiteDialect {}),
         Dialect::Postgres => Box::new(PostgreSqlDialect {}),
         Dialect::MySql => Box::new(MySqlDialect {}),
@@ -92,6 +133,7 @@ pub fn quote_identifier(dialect: &Dialect, identifier: &str) -> Result<String> {
         )));
     }
     match dialect {
+        Dialect::Registered(d) => d.implementation.quote_identifier(identifier),
         Dialect::MySql => Ok(format!("`{}`", identifier.replace('`', "``"))),
         _ => Ok(format!("\"{}\"", identifier.replace('"', "\"\""))),
     }
@@ -116,11 +158,27 @@ pub fn select_sql(
     let relation = qualified_name(dialect, schema, relation)?;
     let mut sql = format!("SELECT {columns} FROM {relation}");
     if let Some(predicate) = &options.where_clause {
+        let predicate = validate_predicate(dialect, predicate)?;
         sql.push_str(&format!(" WHERE {predicate}"));
     }
+    paginate_sql(dialect, sql, options.limit, options.offset)
+}
+
+/// Apply pagination to a trusted SQL SELECT.
+pub fn paginate_sql(
+    dialect: &Dialect,
+    mut sql: String,
+    limit: Option<u64>,
+    offset: Option<u64>,
+) -> Result<String> {
+    if let Dialect::Registered(d) = dialect {
+        return d
+            .implementation
+            .paginate(sql, limit, offset.filter(|n| *n > 0));
+    }
     // SQLite and MySQL accept OFFSET only after a LIMIT, so an offset alone gets the largest one.
-    let offset = options.offset.filter(|offset| *offset > 0);
-    match (options.limit, offset, dialect) {
+    let offset = offset.filter(|offset| *offset > 0);
+    match (limit, offset, dialect) {
         (Some(limit), _, _) => sql.push_str(&format!(" LIMIT {limit}")),
         (None, Some(_), Dialect::Sqlite) => sql.push_str(" LIMIT -1"),
         (None, Some(_), Dialect::MySql) => sql.push_str(&format!(" LIMIT {}", u64::MAX)),
@@ -162,15 +220,15 @@ pub fn insert_sql(
         .map(|_| {
             let row = (0..column_count)
                 .map(|_| {
-                    let placeholder = placeholder(dialect, index);
+                    let placeholder = placeholder(dialect, index)?;
                     index += 1;
-                    placeholder
+                    Ok(placeholder)
                 })
-                .collect::<Vec<_>>()
+                .collect::<Result<Vec<_>>>()?
                 .join(", ");
-            format!("({row})")
+            Ok(format!("({row})"))
         })
-        .collect::<Vec<_>>()
+        .collect::<Result<Vec<_>>>()?
         .join(", ");
     Ok(format!(
         "INSERT INTO {relation} ({columns}) VALUES {values}"
@@ -185,10 +243,16 @@ pub(crate) fn qualified_name(dialect: &Dialect, schema: &str, relation: &str) ->
     ))
 }
 
-pub(crate) fn placeholder(dialect: &Dialect, index: usize) -> String {
+pub fn placeholder(dialect: &Dialect, index: usize) -> Result<String> {
+    if index == 0 {
+        return Err(DbError::InvalidArgument(
+            "placeholder indices start at one".into(),
+        ));
+    }
     match dialect {
-        Dialect::Postgres => format!("${index}"),
-        _ => "?".to_string(),
+        Dialect::Registered(d) => d.implementation.placeholder(index),
+        Dialect::Postgres => Ok(format!("${index}")),
+        _ => Ok("?".to_string()),
     }
 }
 
