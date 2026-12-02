@@ -426,6 +426,9 @@
     <a href="#fsspec_db.SQLiteTableWriter">SQLiteTableWriter</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
+    <a href="#fsspec_db.SqlDialect">SqlDialect</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
     <a href="#fsspec_db.linked_to_libfsspec">linked_to_libfsspec()</a>
   </li>
   <li class="fd-toc-item" data-depth="1">
@@ -756,7 +759,7 @@ inserted.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="fsspec_db.AbstractDatabase.dialect">
 <em class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">dialect</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="reference internal" href="../../_modules/fsspec_db/spec.html#AbstractDatabase.dialect"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fsspec_db.AbstractDatabase.dialect" title="Link to this definition">¶</a></dt>
-<dd><p>Return <code class="docutils literal notranslate"><span class="pre">generic</span></code>, <code class="docutils literal notranslate"><span class="pre">sqlite</span></code>, <code class="docutils literal notranslate"><span class="pre">postgres</span></code>, <code class="docutils literal notranslate"><span class="pre">postgresql</span></code>, or <code class="docutils literal notranslate"><span class="pre">mysql</span></code>.</p>
+<dd><p>Return a registered dialect name (built-ins: generic, sqlite, postgres, mysql).</p>
 </dd></dl>
 
 <dl class="py method">
@@ -925,7 +928,7 @@ the result of <code class="docutils literal notranslate"><span class="pre">info(
 <dl class="py method">
 <dt class="sig sig-object py" id="fsspec_db.DuckDBDatabase.dialect">
 <span class="sig-name descname"><span class="pre">dialect</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="reference internal" href="../../_modules/fsspec_db/duckdb.html#DuckDBDatabase.dialect"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fsspec_db.DuckDBDatabase.dialect" title="Link to this definition">¶</a></dt>
-<dd><p>Return <code class="docutils literal notranslate"><span class="pre">generic</span></code>, <code class="docutils literal notranslate"><span class="pre">sqlite</span></code>, <code class="docutils literal notranslate"><span class="pre">postgres</span></code>, <code class="docutils literal notranslate"><span class="pre">postgresql</span></code>, or <code class="docutils literal notranslate"><span class="pre">mysql</span></code>.</p>
+<dd><p>Return a registered dialect name (built-ins: generic, sqlite, postgres, mysql).</p>
 </dd></dl>
 
 <dl class="py method">
@@ -1112,7 +1115,7 @@ the result of <code class="docutils literal notranslate"><span class="pre">info(
 <dl class="py method">
 <dt class="sig sig-object py" id="fsspec_db.OdbcDatabase.dialect">
 <span class="sig-name descname"><span class="pre">dialect</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="reference internal" href="../../_modules/fsspec_db/odbc.html#OdbcDatabase.dialect"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fsspec_db.OdbcDatabase.dialect" title="Link to this definition">¶</a></dt>
-<dd><p>Return <code class="docutils literal notranslate"><span class="pre">generic</span></code>, <code class="docutils literal notranslate"><span class="pre">sqlite</span></code>, <code class="docutils literal notranslate"><span class="pre">postgres</span></code>, <code class="docutils literal notranslate"><span class="pre">postgresql</span></code>, or <code class="docutils literal notranslate"><span class="pre">mysql</span></code>.</p>
+<dd><p>Return a registered dialect name (built-ins: generic, sqlite, postgres, mysql).</p>
 </dd></dl>
 
 <dl class="py method">
@@ -1290,8 +1293,8 @@ the result of <code class="docutils literal notranslate"><span class="pre">info(
 <em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">fsspec_db.</span></span><span class="sig-name descname"><span class="pre">PyDatabaseFileSystem</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fsspec_db/python.html#PyDatabaseFileSystem"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fsspec_db.PyDatabaseFileSystem" title="Link to this definition">¶</a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">DatabaseDataSource</span></code>, <a class="reference internal" href="#fsspec_db.spec.DatabaseDdlMixin" title="fsspec_db.spec.DatabaseDdlMixin"><code class="xref py py-class docutils literal notranslate"><span class="pre">DatabaseDdlMixin</span></code></a>, <a class="reference internal" href="#fsspec_db.spec.IntrospectionCacheMixin" title="fsspec_db.spec.IntrospectionCacheMixin"><code class="xref py py-class docutils literal notranslate"><span class="pre">IntrospectionCacheMixin</span></code></a>, <code class="xref py py-class docutils literal notranslate"><span class="pre">AbstractFileSystem</span></code></p>
 <p>Direct Python filesystem adapter for an <a class="reference internal" href="#fsspec_db.AbstractDatabase" title="fsspec_db.AbstractDatabase"><code class="xref py py-class docutils literal notranslate"><span class="pre">AbstractDatabase</span></code></a>.</p>
-<p>Unlike <code class="docutils literal notranslate"><span class="pre">AbstractDatabaseFileSystem</span></code>, this class does not call the Rust bridge. It is
-primarily useful for Python-only backend implementations and conformance testing.</p>
+<p>Backend methods are called in Python; SQL generation uses the shared native dialect
+registry. This adapter also supports backend conformance testing.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="fsspec_db.PyDatabaseFileSystem.cat_file">
 <span class="sig-name descname"><span class="pre">cat_file</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">start</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">end</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bytes</span></span></span><a class="reference internal" href="../../_modules/fsspec_db/python.html#PyDatabaseFileSystem.cat_file"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fsspec_db.PyDatabaseFileSystem.cat_file" title="Link to this definition">¶</a></dt>
@@ -1397,7 +1400,7 @@ the result of <code class="docutils literal notranslate"><span class="pre">info(
 <dl class="py method">
 <dt class="sig sig-object py" id="fsspec_db.SQLAlchemyDatabase.dialect">
 <span class="sig-name descname"><span class="pre">dialect</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="reference internal" href="../../_modules/fsspec_db/sqlalchemy.html#SQLAlchemyDatabase.dialect"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fsspec_db.SQLAlchemyDatabase.dialect" title="Link to this definition">¶</a></dt>
-<dd><p>Return <code class="docutils literal notranslate"><span class="pre">generic</span></code>, <code class="docutils literal notranslate"><span class="pre">sqlite</span></code>, <code class="docutils literal notranslate"><span class="pre">postgres</span></code>, <code class="docutils literal notranslate"><span class="pre">postgresql</span></code>, or <code class="docutils literal notranslate"><span class="pre">mysql</span></code>.</p>
+<dd><p>Return a registered dialect name (built-ins: generic, sqlite, postgres, mysql).</p>
 </dd></dl>
 
 <dl class="py method">
@@ -1616,6 +1619,13 @@ It reopens the same path when the database name ends in a SQLite suffix.</p>
 <p>A DataWriter; pending rows remain in one transaction until publication.</p>
 </dd></dl>
 
+<dl class="py class">
+<dt class="sig sig-object py" id="fsspec_db.SqlDialect">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">fsspec_db.</span></span><span class="sig-name descname"><span class="pre">SqlDialect</span></span><a class="reference internal" href="../../_modules/fsspec_db/dialects.html#SqlDialect"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fsspec_db.SqlDialect" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Default ANSI quoting and LIMIT/OFFSET syntax for a trusted dialect plugin.</p>
+</dd></dl>
+
 <dl class="py function">
 <dt class="sig sig-object py" id="fsspec_db.linked_to_libfsspec">
 <span class="sig-prename descclassname"><span class="pre">fsspec_db.</span></span><span class="sig-name descname"><span class="pre">linked_to_libfsspec</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#fsspec_db.linked_to_libfsspec" title="Link to this definition">¶</a></dt>
@@ -1637,7 +1647,7 @@ inserted.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="fsspec_db.spec.AbstractDatabase.dialect">
 <em class="property"><span class="k"><span class="pre">abstractmethod</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">dialect</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="reference internal" href="../../_modules/fsspec_db/spec.html#AbstractDatabase.dialect"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fsspec_db.spec.AbstractDatabase.dialect" title="Link to this definition">¶</a></dt>
-<dd><p>Return <code class="docutils literal notranslate"><span class="pre">generic</span></code>, <code class="docutils literal notranslate"><span class="pre">sqlite</span></code>, <code class="docutils literal notranslate"><span class="pre">postgres</span></code>, <code class="docutils literal notranslate"><span class="pre">postgresql</span></code>, or <code class="docutils literal notranslate"><span class="pre">mysql</span></code>.</p>
+<dd><p>Return a registered dialect name (built-ins: generic, sqlite, postgres, mysql).</p>
 </dd></dl>
 
 <dl class="py method">
@@ -1836,8 +1846,8 @@ classes expose <code class="docutils literal notranslate"><span class="pre">quer
 <em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">fsspec_db.python.</span></span><span class="sig-name descname"><span class="pre">PyDatabaseFileSystem</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fsspec_db/python.html#PyDatabaseFileSystem"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fsspec_db.python.PyDatabaseFileSystem" title="Link to this definition">¶</a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">DatabaseDataSource</span></code>, <a class="reference internal" href="#fsspec_db.spec.DatabaseDdlMixin" title="fsspec_db.spec.DatabaseDdlMixin"><code class="xref py py-class docutils literal notranslate"><span class="pre">DatabaseDdlMixin</span></code></a>, <a class="reference internal" href="#fsspec_db.spec.IntrospectionCacheMixin" title="fsspec_db.spec.IntrospectionCacheMixin"><code class="xref py py-class docutils literal notranslate"><span class="pre">IntrospectionCacheMixin</span></code></a>, <code class="xref py py-class docutils literal notranslate"><span class="pre">AbstractFileSystem</span></code></p>
 <p>Direct Python filesystem adapter for an <code class="xref py py-class docutils literal notranslate"><span class="pre">AbstractDatabase</span></code>.</p>
-<p>Unlike <code class="docutils literal notranslate"><span class="pre">AbstractDatabaseFileSystem</span></code>, this class does not call the Rust bridge. It is
-primarily useful for Python-only backend implementations and conformance testing.</p>
+<p>Backend methods are called in Python; SQL generation uses the shared native dialect
+registry. This adapter also supports backend conformance testing.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="fsspec_db.python.PyDatabaseFileSystem.cat_file">
 <span class="sig-name descname"><span class="pre">cat_file</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">start</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">end</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bytes</span></span></span><a class="reference internal" href="../../_modules/fsspec_db/python.html#PyDatabaseFileSystem.cat_file"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fsspec_db.python.PyDatabaseFileSystem.cat_file" title="Link to this definition">¶</a></dt>
@@ -2331,7 +2341,7 @@ the result of <code class="docutils literal notranslate"><span class="pre">info(
 <dl class="py method">
 <dt class="sig sig-object py" id="fsspec_db.duckdb.DuckDBDatabase.dialect">
 <span class="sig-name descname"><span class="pre">dialect</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="reference internal" href="../../_modules/fsspec_db/duckdb.html#DuckDBDatabase.dialect"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fsspec_db.duckdb.DuckDBDatabase.dialect" title="Link to this definition">¶</a></dt>
-<dd><p>Return <code class="docutils literal notranslate"><span class="pre">generic</span></code>, <code class="docutils literal notranslate"><span class="pre">sqlite</span></code>, <code class="docutils literal notranslate"><span class="pre">postgres</span></code>, <code class="docutils literal notranslate"><span class="pre">postgresql</span></code>, or <code class="docutils literal notranslate"><span class="pre">mysql</span></code>.</p>
+<dd><p>Return a registered dialect name (built-ins: generic, sqlite, postgres, mysql).</p>
 </dd></dl>
 
 <dl class="py method">
@@ -2413,7 +2423,7 @@ the result of <code class="docutils literal notranslate"><span class="pre">info(
 <dl class="py method">
 <dt class="sig sig-object py" id="fsspec_db.sqlalchemy.SQLAlchemyDatabase.dialect">
 <span class="sig-name descname"><span class="pre">dialect</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="reference internal" href="../../_modules/fsspec_db/sqlalchemy.html#SQLAlchemyDatabase.dialect"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fsspec_db.sqlalchemy.SQLAlchemyDatabase.dialect" title="Link to this definition">¶</a></dt>
-<dd><p>Return <code class="docutils literal notranslate"><span class="pre">generic</span></code>, <code class="docutils literal notranslate"><span class="pre">sqlite</span></code>, <code class="docutils literal notranslate"><span class="pre">postgres</span></code>, <code class="docutils literal notranslate"><span class="pre">postgresql</span></code>, or <code class="docutils literal notranslate"><span class="pre">mysql</span></code>.</p>
+<dd><p>Return a registered dialect name (built-ins: generic, sqlite, postgres, mysql).</p>
 </dd></dl>
 
 <dl class="py method">
@@ -2489,7 +2499,7 @@ the result of <code class="docutils literal notranslate"><span class="pre">info(
 <dl class="py method">
 <dt class="sig sig-object py" id="fsspec_db.odbc.OdbcDatabase.dialect">
 <span class="sig-name descname"><span class="pre">dialect</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="reference internal" href="../../_modules/fsspec_db/odbc.html#OdbcDatabase.dialect"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fsspec_db.odbc.OdbcDatabase.dialect" title="Link to this definition">¶</a></dt>
-<dd><p>Return <code class="docutils literal notranslate"><span class="pre">generic</span></code>, <code class="docutils literal notranslate"><span class="pre">sqlite</span></code>, <code class="docutils literal notranslate"><span class="pre">postgres</span></code>, <code class="docutils literal notranslate"><span class="pre">postgresql</span></code>, or <code class="docutils literal notranslate"><span class="pre">mysql</span></code>.</p>
+<dd><p>Return a registered dialect name (built-ins: generic, sqlite, postgres, mysql).</p>
 </dd></dl>
 
 <dl class="py method">
@@ -2856,6 +2866,9 @@ the result of <code class="docutils literal notranslate"><span class="pre">info(
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#fsspec_db.SQLiteTableWriter">SQLiteTableWriter</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#fsspec_db.SqlDialect">SqlDialect</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#fsspec_db.linked_to_libfsspec">linked_to_libfsspec()</a>

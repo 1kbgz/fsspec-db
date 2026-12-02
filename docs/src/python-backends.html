@@ -203,7 +203,7 @@ Python GIL is held.</p>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">dialect()</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">str</span></code></p></td>
-<td><p>One of <code class="docutils literal notranslate"><span class="pre">generic</span></code>, <code class="docutils literal notranslate"><span class="pre">sqlite</span></code>, <code class="docutils literal notranslate"><span class="pre">postgres</span></code>, <code class="docutils literal notranslate"><span class="pre">postgresql</span></code>, or <code class="docutils literal notranslate"><span class="pre">mysql</span></code>.</p></td>
+<td><p>Registered name; built-ins: <code class="docutils literal notranslate"><span class="pre">generic</span></code>, <code class="docutils literal notranslate"><span class="pre">sqlite</span></code>, <code class="docutils literal notranslate"><span class="pre">postgres</span></code> (<code class="docutils literal notranslate"><span class="pre">postgresql</span></code>), <code class="docutils literal notranslate"><span class="pre">mysql</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">list_schemas()</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">list[SchemaInfo]</span></code></p></td>
@@ -342,8 +342,9 @@ relation data file. <code class="docutils literal notranslate"><span class="pre"
 <p><code class="docutils literal notranslate"><span class="pre">AbstractDatabaseFileSystem(db,</span> <span class="pre">**storage_options)</span></code> and
 <code class="docutils literal notranslate"><span class="pre">PyDatabaseFileSystem(db,</span> <span class="pre">**storage_options)</span></code> adapt a concrete <code class="docutils literal notranslate"><span class="pre">AbstractDatabase</span></code>.
 <code class="docutils literal notranslate"><span class="pre">AbstractDatabaseFileSystem</span></code> routes paths through Rust <code class="docutils literal notranslate"><span class="pre">DatabaseFs</span></code>.
-<code class="docutils literal notranslate"><span class="pre">PyDatabaseFileSystem</span></code> implements the path mapping directly in Python and does
-not call the Rust bridge.</p>
+<code class="docutils literal notranslate"><span class="pre">PyDatabaseFileSystem</span></code> implements path mapping and backend calls in Python. Both
+wrappers use the native <a class="reference internal" href="dialects.html"><span class="std std-doc">SQL dialect registry</span></a> for SQL generation and
+predicate validation.</p>
 <p>The backend must execute SQL generated for path projection, predicates, limits,
 and offsets, as well as SQL supplied directly to <code class="docutils literal notranslate"><span class="pre">query</span></code>. Returning an unchanged
 in-memory table for every query does not satisfy that contract.</p>

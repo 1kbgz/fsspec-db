@@ -10,18 +10,18 @@ Rust `DatabaseFs` bridge.
 methods such as `arrow_extraction`. The object must be safe to call from the bridge while the
 Python GIL is held.
 
-| Method                                           | Return value           | Contract                                                                |
-| ------------------------------------------------ | ---------------------- | ----------------------------------------------------------------------- |
-| `dialect()`                                      | `str`                  | One of `generic`, `sqlite`, `postgres`, `postgresql`, or `mysql`.       |
-| `list_schemas()`                                 | `list[SchemaInfo]`     | All schemas visible to the backend.                                     |
-| `list_relations(schema)`                         | `list[RelationInfo]`   | Tables and views in `schema`.                                           |
-| `list_columns(schema, relation)`                 | `list[ColumnInfo]`     | Columns for `schema.relation`, ordered by ordinal position.             |
-| `list_indexes(schema, relation)`                 | `list[IndexInfo]`      | Indexes for `schema.relation`.                                          |
-| `list_constraints(schema, relation)`             | `list[ConstraintInfo]` | Constraints for `schema.relation`.                                      |
-| `relation_info(schema, relation)`                | `RelationInfo`         | Metadata for one table or view.                                         |
-| `view_definition(schema, view)`                  | `str`                  | SQL text for one view.                                                  |
-| `query(sql, params=None)`                        | `pyarrow.Table`        | Query result for SQL plus optional scalar bind parameters.              |
-| `insert(schema, relation, table, mode="append")` | `int`                  | Number of rows inserted from `table`; `mode` is `append` or `truncate`. |
+| Method                                           | Return value           | Contract                                                                             |
+| ------------------------------------------------ | ---------------------- | ------------------------------------------------------------------------------------ |
+| `dialect()`                                      | `str`                  | Registered name; built-ins: `generic`, `sqlite`, `postgres` (`postgresql`), `mysql`. |
+| `list_schemas()`                                 | `list[SchemaInfo]`     | All schemas visible to the backend.                                                  |
+| `list_relations(schema)`                         | `list[RelationInfo]`   | Tables and views in `schema`.                                                        |
+| `list_columns(schema, relation)`                 | `list[ColumnInfo]`     | Columns for `schema.relation`, ordered by ordinal position.                          |
+| `list_indexes(schema, relation)`                 | `list[IndexInfo]`      | Indexes for `schema.relation`.                                                       |
+| `list_constraints(schema, relation)`             | `list[ConstraintInfo]` | Constraints for `schema.relation`.                                                   |
+| `relation_info(schema, relation)`                | `RelationInfo`         | Metadata for one table or view.                                                      |
+| `view_definition(schema, view)`                  | `str`                  | SQL text for one view.                                                               |
+| `query(sql, params=None)`                        | `pyarrow.Table`        | Query result for SQL plus optional scalar bind parameters.                           |
+| `insert(schema, relation, table, mode="append")` | `int`                  | Number of rows inserted from `table`; `mode` is `append` or `truncate`.              |
 
 ## Metadata Objects
 
@@ -78,8 +78,9 @@ The bridge maps common Python exceptions to fsspec/Rust error categories.
 `AbstractDatabaseFileSystem(db, **storage_options)` and
 `PyDatabaseFileSystem(db, **storage_options)` adapt a concrete `AbstractDatabase`.
 `AbstractDatabaseFileSystem` routes paths through Rust `DatabaseFs`.
-`PyDatabaseFileSystem` implements the path mapping directly in Python and does
-not call the Rust bridge.
+`PyDatabaseFileSystem` implements path mapping and backend calls in Python. Both
+wrappers use the native [SQL dialect registry](dialects.md) for SQL generation and
+predicate validation.
 
 The backend must execute SQL generated for path projection, predicates, limits,
 and offsets, as well as SQL supplied directly to `query`. Returning an unchanged
