@@ -25,7 +25,7 @@ from .sqlite import SQLiteDatabaseFileSystem
 
 linked_to_libfsspec = import_module(".fsspec_db", __package__).linked_to_libfsspec
 
-__version__ = "0.7.1"
+__version__ = "0.8.0"
 
 __all__ = [
     "DEFAULT_DIALECTS",

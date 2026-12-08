@@ -1069,7 +1069,7 @@ dependencies = [
 
 [[package]]
 name = "fsspec_db"
-version = "0.7.1"
+version = "0.8.0"
 dependencies = [
  "arrow",
  "arrow-schema",
@@ -1090,7 +1090,7 @@ dependencies = [
 
 [[package]]
 name = "fsspec_db_py"
-version = "0.7.1"
+version = "0.8.0"
 dependencies = [
  "fsspec_data",
  "fsspec_db",
