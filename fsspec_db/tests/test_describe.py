@@ -5,7 +5,7 @@ import sqlite3
 import fsspec
 import pyarrow.parquet as pq
 import pytest
-from fsspec_data import DataViewFileSystem, Facet
+from fsspec_data import DataViewFileSystem, Facet, ScanRequest
 
 from fsspec_db import SQLAlchemyDatabaseFileSystem, SQLiteDatabaseFileSystem
 from fsspec_db.spec import _server_url
@@ -153,6 +153,14 @@ def test_selected_scans_reach_the_database(open_shop, monkeypatch):
     assert opened[-1] == "/main/orders.arrow"
     with pytest.raises(ValueError, match="row_offset"):
         shop.scan_selected("/main/orders", row_offset=-1)
+
+
+def test_structured_scan_filters_before_offset_and_projection(shop):
+    request = ScanRequest(columns=["id", "id"], filter={"op": "in", "column": "amount", "values": [5.0, 20.0]}, row_offset=1)
+    stream = shop.scan("/main/orders", request=request, row_limit=1)
+    [batch] = list(stream)
+    assert batch.schema.names == ["id", "id"]
+    assert batch.column(0).to_pylist() == batch.column(1).to_pylist() == [3]
 
 
 def test_columns_the_query_cannot_name_are_projected_locally(tmp_path):

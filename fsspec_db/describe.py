@@ -8,7 +8,7 @@ from typing import Any, BinaryIO
 from urllib.parse import urlencode
 
 import pyarrow as pa
-from fsspec_data import DataSource, Facet, Node
+from fsspec_data import DataSource, DecodedBatchStream, Facet, Node, ScanRequest
 from pyarrow import ipc
 
 # Kinds whose node holds the rows of a relation.
@@ -55,12 +55,14 @@ class DatabaseDataSource(DataSource):
         self,
         path: str,
         *,
+        request: ScanRequest | None = None,
         batch_size: int = 1024,
         row_limit: int | None = None,
         byte_limit: int | None = None,
-    ) -> pa.RecordBatchReader:
+    ) -> DecodedBatchStream | pa.RecordBatchReader:
         """Rows of a relation. ``row_limit`` becomes ``LIMIT``; ``byte_limit`` is not applied."""
-        del batch_size, byte_limit
+        if request is not None:
+            return super().scan(path, request=request, batch_size=batch_size, row_limit=row_limit, byte_limit=byte_limit)
         return self._select(path, None, 0, row_limit)
 
     def scan_columns(
