@@ -1,11 +1,15 @@
-"""Data-source and table-sink entry points for SQLite URLs."""
+"""Data-source and table-sink entry points for SQLite and PostgreSQL URLs."""
 
 from __future__ import annotations
+
+from urllib.parse import urlsplit
 
 from fsspec.core import url_to_fs
 from fsspec_data import DEFAULT_REGISTRY
 
-from .sink import SQLiteTableSink
+from .postgres import _URL_PREFIXES
+from .sink import PostgresTableSink, SQLiteTableSink
+from .spec import _split_server_url
 from .sqlite import _split_url
 
 
@@ -36,3 +40,28 @@ def _sqlite_url(url):
     if not separator or protocol.lower() != "db+sqlite":
         raise ValueError("expected a db+sqlite URL")
     return f"db+sqlite://{path}"
+
+
+def _postgres_url(url):
+    protocol, separator, path = url.partition("://")
+    prefix = protocol.lower() + separator
+    if prefix not in _URL_PREFIXES:
+        raise ValueError("expected a db+postgresql or db+postgres URL")
+    return prefix + path
+
+
+def open_postgres_source(url, options):
+    return url_to_fs(_postgres_url(url), **dict(options))
+
+
+def open_postgres_sink(url, options):
+    if options:
+        raise ValueError(f"unknown PostgreSQL sink connection options: {', '.join(sorted(options))}")
+    dsn, path = _split_server_url(_postgres_url(url), _URL_PREFIXES)
+    parts = path.strip("/").split("/")
+    if not urlsplit(dsn).path.strip("/") or len(parts) != 2 or not all(parts) or "?" in path or "#" in url:
+        raise ValueError("PostgreSQL sink URL must identify database/schema/table")
+    schema, table = parts
+    if DEFAULT_REGISTRY.from_path(table) is not None or table.endswith(".sql"):
+        raise ValueError("PostgreSQL sink URL requires a logical table name without an encoding suffix")
+    return PostgresTableSink(dsn, schema, table)

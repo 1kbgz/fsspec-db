@@ -1,3 +1,4 @@
+pub mod sink;
 use std::collections::{BTreeSet, HashSet};
 use std::fmt::Write;
 use std::str::FromStr;

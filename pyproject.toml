@@ -79,9 +79,13 @@ develop = [
 [project.scripts]
 
 [project.entry-points."fsspec_data.sources"]
+"db+postgres" = "fsspec_db.data_registry:open_postgres_source"
+"db+postgresql" = "fsspec_db.data_registry:open_postgres_source"
 "db+sqlite" = "fsspec_db.data_registry:open_sqlite_source"
 
 [project.entry-points."fsspec_data.sinks"]
+"db+postgres" = "fsspec_db.data_registry:open_postgres_sink"
+"db+postgresql" = "fsspec_db.data_registry:open_postgres_sink"
 "db+sqlite" = "fsspec_db.data_registry:open_sqlite_sink"
 
 [project.entry-points."fsspec.specs"]
