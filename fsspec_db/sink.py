@@ -1,4 +1,4 @@
-"""Positioned Arrow writes to file-backed, sink-managed SQLite tables."""
+"""Positioned Arrow writes to sink-managed SQLite and PostgreSQL tables."""
 
 from __future__ import annotations
 
@@ -15,13 +15,13 @@ _native = import_module(".fsspec_db", __package__)
 
 
 @dataclass(frozen=True)
-class SQLiteSinkOptions:
+class DatabaseSinkOptions:
     max_batch_bytes: int = 8 * 1024 * 1024
     busy_timeout: float = 1.0
 
 
 @dataclass(frozen=True)
-class SQLiteRecoveryToken:
+class DatabaseRecoveryToken:
     database: str
     table: str
     table_id: str
@@ -29,7 +29,7 @@ class SQLiteRecoveryToken:
 
 
 @dataclass(frozen=True)
-class SQLiteBatchReceipt:
+class DatabaseBatchReceipt:
     key: str
     start: int
     end: int
@@ -37,17 +37,17 @@ class SQLiteBatchReceipt:
 
 
 @dataclass(frozen=True)
-class SQLitePublicationReceipt:
-    recovery: SQLiteRecoveryToken
+class DatabasePublicationReceipt:
+    recovery: DatabaseRecoveryToken
     revision: int
     progress: int
     complete: bool
 
 
-def _publication(value: str) -> SQLitePublicationReceipt:
+def _publication(value: str) -> DatabasePublicationReceipt:
     data = json.loads(value)
-    data["recovery"] = SQLiteRecoveryToken(**data["recovery"])
-    return SQLitePublicationReceipt(**data)
+    data["recovery"] = DatabaseRecoveryToken(**data["recovery"])
+    return DatabasePublicationReceipt(**data)
 
 
 def _ipc(schema: pa.Schema, batch: pa.RecordBatch | None = None) -> bytes:
@@ -58,34 +58,45 @@ def _ipc(schema: pa.Schema, batch: pa.RecordBatch | None = None) -> bytes:
     return output.getvalue().to_pybytes()
 
 
-class SQLiteTableSink:
-    """A DataSink for one managed table in a SQLite file's main schema."""
-
-    def __init__(self, database: str | os.PathLike[str], table: str):
-        self._native = _native.RustSqliteSink(os.fspath(database), table)
+class _TableSink:
+    _native: Any
 
     def open_writer(
         self,
         schema: pa.Schema,
         *,
         mode: Literal["create", "append", "replace"] = "create",
-        options: SQLiteSinkOptions | Mapping[str, Any] | None = None,
-    ) -> SQLiteTableWriter:
+        options: DatabaseSinkOptions | Mapping[str, Any] | None = None,
+    ) -> DatabaseTableWriter:
         if isinstance(options, Mapping):
-            options = SQLiteSinkOptions(**options)
-        options = options or SQLiteSinkOptions()
+            options = DatabaseSinkOptions(**options)
+        options = options or DatabaseSinkOptions()
         native = self._native.open_writer(_ipc(schema), mode, options.max_batch_bytes, options.busy_timeout)
-        return SQLiteTableWriter(native, schema, options)
+        return DatabaseTableWriter(native, schema, options)
 
-    def resolve(self, token: SQLiteRecoveryToken) -> SQLitePublicationReceipt:
+    def resolve(self, token: DatabaseRecoveryToken) -> DatabasePublicationReceipt:
         """Read a durable commit marker; absence raises unknown_outcome."""
         return _publication(self._native.resolve(json.dumps(asdict(token))))
 
 
-class SQLiteTableWriter:
+class SQLiteTableSink(_TableSink):
+    """A DataSink for one managed table in a SQLite file's main schema."""
+
+    def __init__(self, database: str | os.PathLike[str], table: str):
+        self._native = _native.RustSqliteSink(os.fspath(database), table)
+
+
+class PostgresTableSink(_TableSink):
+    """A DataSink for a managed table in an existing PostgreSQL schema."""
+
+    def __init__(self, dsn: str, schema: str, table: str):
+        self._native = _native.RustPostgresSink(dsn, schema, table)
+
+
+class DatabaseTableWriter:
     """A DataWriter; pending rows remain in one transaction until publication."""
 
-    def __init__(self, native, schema: pa.Schema, options: SQLiteSinkOptions):
+    def __init__(self, native, schema: pa.Schema, options: DatabaseSinkOptions):
         self._native = native
         self._schema = schema
         self._options = options
@@ -104,21 +115,21 @@ class SQLiteTableWriter:
         return self._native.position
 
     @property
-    def recovery_token(self) -> SQLiteRecoveryToken:
-        return SQLiteRecoveryToken(**json.loads(self._native.recovery_token))
+    def recovery_token(self) -> DatabaseRecoveryToken:
+        return DatabaseRecoveryToken(**json.loads(self._native.recovery_token))
 
-    def write_batch(self, batch: pa.RecordBatch, *, expected_position: int, key: str) -> SQLiteBatchReceipt:
+    def write_batch(self, batch: pa.RecordBatch, *, expected_position: int, key: str) -> DatabaseBatchReceipt:
         if batch.get_total_buffer_size() > self._options.max_batch_bytes:
             raise ValueError("batch exceeds max_batch_bytes")
-        return SQLiteBatchReceipt(**json.loads(self._native.write_batch(_ipc(batch.schema, batch), expected_position, key)))
+        return DatabaseBatchReceipt(**json.loads(self._native.write_batch(_ipc(batch.schema, batch), expected_position, key)))
 
     def flush(self) -> None:
         self._native.flush()
 
-    def commit(self) -> SQLitePublicationReceipt:
+    def commit(self) -> DatabasePublicationReceipt:
         return _publication(self._native.commit())
 
-    def finish(self) -> SQLitePublicationReceipt:
+    def finish(self) -> DatabasePublicationReceipt:
         receipt = _publication(self._native.finish())
         self._closed = True
         return receipt
@@ -130,7 +141,7 @@ class SQLiteTableWriter:
     def close(self) -> None:
         self.abort()
 
-    def resolve(self, *, retry: bool = False) -> SQLitePublicationReceipt:
+    def resolve(self, *, retry: bool = False) -> DatabasePublicationReceipt:
         receipt = _publication(self._native.resolve(retry))
         self._closed = receipt.complete
         return receipt
@@ -144,3 +155,10 @@ class SQLiteTableWriter:
         elif not self._closed:
             self.commit()
             self.close()
+
+
+SQLiteSinkOptions = PostgresSinkOptions = DatabaseSinkOptions
+SQLiteBatchReceipt = PostgresBatchReceipt = DatabaseBatchReceipt
+SQLiteRecoveryToken = PostgresRecoveryToken = DatabaseRecoveryToken
+SQLitePublicationReceipt = PostgresPublicationReceipt = DatabasePublicationReceipt
+SQLiteTableWriter = PostgresTableWriter = DatabaseTableWriter

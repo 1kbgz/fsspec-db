@@ -9,7 +9,20 @@ from .mysql import MySQLDatabaseFileSystem
 from .odbc import OdbcDatabase, OdbcDatabaseFileSystem
 from .postgres import PostgresDatabaseFileSystem
 from .python import PyDatabaseFileSystem
-from .sink import SQLiteBatchReceipt, SQLitePublicationReceipt, SQLiteRecoveryToken, SQLiteSinkOptions, SQLiteTableSink, SQLiteTableWriter
+from .sink import (
+    PostgresBatchReceipt,
+    PostgresPublicationReceipt,
+    PostgresRecoveryToken,
+    PostgresSinkOptions,
+    PostgresTableSink,
+    PostgresTableWriter,
+    SQLiteBatchReceipt,
+    SQLitePublicationReceipt,
+    SQLiteRecoveryToken,
+    SQLiteSinkOptions,
+    SQLiteTableSink,
+    SQLiteTableWriter,
+)
 from .spec import (
     AbstractDatabase,
     AbstractDatabaseFileSystem,
@@ -41,7 +54,13 @@ __all__ = [
     "MySQLDatabaseFileSystem",
     "OdbcDatabase",
     "OdbcDatabaseFileSystem",
+    "PostgresBatchReceipt",
     "PostgresDatabaseFileSystem",
+    "PostgresPublicationReceipt",
+    "PostgresRecoveryToken",
+    "PostgresSinkOptions",
+    "PostgresTableSink",
+    "PostgresTableWriter",
     "PyDatabaseFileSystem",
     "RelationInfo",
     "SQLAlchemyDatabase",

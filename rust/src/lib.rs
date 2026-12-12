@@ -13,6 +13,7 @@ pub mod path;
 pub mod postgres;
 mod records;
 pub mod registry;
+mod sink;
 pub mod sql;
 pub mod sqlite;
 pub mod stream;
@@ -30,8 +31,14 @@ pub use fs::{DatabaseFs, IntrospectionCacheOptions};
 pub use fsspec_rs::{FileInfo, FileSystem, FileType, FsError, FsFile, OpenMode};
 pub use mysql::MySqlDatabase;
 pub use path::{DataFormat, DbFacet, DbPath, DbPathKind};
+pub use postgres::sink::PostgresTableSink;
 pub use postgres::PostgresDatabase;
 pub use registry::{factories, register, DatabaseFsFactory};
+pub use sink::{
+    BatchReceipt as PostgresBatchReceipt, PublicationReceipt as PostgresPublicationReceipt,
+    RecoveryToken as PostgresRecoveryToken, SinkOptions as PostgresSinkOptions,
+    TableWriter as PostgresTableWriter,
+};
 pub use sql::{insert_sql, quote_identifier, select_sql, SelectOptions};
 pub use sqlite::sink::{
     SqliteBatchReceipt, SqlitePublicationReceipt, SqliteRecoveryToken, SqliteSinkOptions,

@@ -1,61 +1,25 @@
 //! Transactional, positioned writes to sink-managed SQLite tables.
-use std::{path::Path, sync::Arc, time::Duration};
-
 use arrow::{
-    array::*,
+    array::RecordBatch,
     datatypes::{DataType, SchemaRef},
 };
-use fsspec_data::sink::{DataSink, DataWriter, RecoveryAction, WriteMode};
+use fsspec_data::sink::{DataSink, WriteMode};
 use fsspec_rs::{ErrorKind, OperationError};
-use serde::{Deserialize, Serialize};
-use sha2::{Digest, Sha256};
 use sqlx::{
     sqlite::{SqlitePool, SqlitePoolOptions},
     AssertSqlSafe, Row, Sqlite, Transaction,
 };
+use std::path::Path;
 use tokio::runtime::Runtime;
-use uuid::Uuid;
 
 use super::bind_arrow_value;
+use crate::sink::{error, runtime, to_i64, Result, State, Storage};
+pub use crate::sink::{
+    BatchReceipt as SqliteBatchReceipt, PublicationReceipt as SqlitePublicationReceipt,
+    RecoveryToken as SqliteRecoveryToken, SinkOptions as SqliteSinkOptions,
+    TableWriter as SqliteTableWriter,
+};
 use crate::{quote_identifier, Dialect};
-
-type Result<T> = std::result::Result<T, OperationError>;
-
-#[derive(Clone, Debug)]
-pub struct SqliteSinkOptions {
-    pub max_batch_bytes: usize,
-    pub busy_timeout: Duration,
-}
-impl Default for SqliteSinkOptions {
-    fn default() -> Self {
-        Self {
-            max_batch_bytes: 8 * 1024 * 1024,
-            busy_timeout: Duration::from_secs(1),
-        }
-    }
-}
-
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub struct SqliteRecoveryToken {
-    pub database: String,
-    pub table: String,
-    pub table_id: String,
-    pub publication_id: String,
-}
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub struct SqliteBatchReceipt {
-    pub key: String,
-    pub start: u64,
-    pub end: u64,
-    pub sha256: String,
-}
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub struct SqlitePublicationReceipt {
-    pub recovery: SqliteRecoveryToken,
-    pub revision: u64,
-    pub progress: u64,
-    pub complete: bool,
-}
 
 #[derive(Clone, Debug)]
 pub struct SqliteTableSink {
@@ -141,7 +105,7 @@ impl DataSink for SqliteTableSink {
             ));
         }
         let runtime = runtime()?;
-        let schema_json = schema_json(&schema)?;
+
         let (pool, previous) = runtime.block_on(async {
             let pool = connect(&self.database, &options, true).await?;
             initialize(&pool).await?;
@@ -153,111 +117,48 @@ impl DataSink for SqliteTableSink {
             .fetch_one(&pool)
             .await
             .map_err(db_error)?;
-            match mode {
-                WriteMode::Create if exists != 0 => {
-                    return Err(error(ErrorKind::AlreadyExists, "table already exists"))
-                }
-                WriteMode::Append | WriteMode::Replace if previous.is_none() => {
-                    return Err(error(
-                        ErrorKind::NotFound,
-                        "table is not managed by this sink",
-                    ))
-                }
-                _ => {}
+            if matches!(mode, WriteMode::Create) && exists != 0 {
+                return Err(error(ErrorKind::AlreadyExists, "table already exists"));
             }
-            if let Some(previous) = &previous {
-                if exists != 1 {
-                    return Err(error(ErrorKind::Corrupt, "managed table is missing"));
-                }
-                if matches!(mode, WriteMode::Append)
-                    && (previous.schema != schema_json || previous.complete)
-                {
-                    return Err(error(
-                        ErrorKind::Conflict,
-                        "table is complete or schema differs",
-                    ));
-                }
+            if previous.is_some() && exists != 1 {
+                return Err(error(ErrorKind::Corrupt, "managed table is missing"));
             }
             Ok((pool, previous))
         })?;
-        let (table_id, position) = if matches!(mode, WriteMode::Append) {
-            let previous = previous.as_ref().unwrap();
-            (previous.table_id.clone(), previous.position)
-        } else {
-            (Uuid::new_v4().to_string(), 0)
-        };
-        let token = SqliteRecoveryToken {
-            database: self.database.clone(),
-            table: self.table.clone(),
-            table_id,
-            publication_id: Uuid::new_v4().to_string(),
-        };
-        Ok(SqliteTableWriter {
+        let storage = SqliteStorage {
             sink: self.clone(),
             runtime,
             pool,
+            tx: None,
+            options: options.clone(),
+        };
+        SqliteTableWriter::open(
+            Box::new(storage),
+            self.database.clone(),
+            self.table.clone(),
             schema,
-            schema_json,
+            mode,
             options,
             previous,
-            mode,
-            position,
-            token,
-            tx: None,
-            closed: false,
-            uncertain: false,
-            #[cfg(test)]
-            lose_commit_ack: false,
-        })
+        )
     }
 }
 
-#[derive(Debug, PartialEq, Eq)]
-struct State {
-    table_id: String,
-    revision: u64,
-    position: u64,
-    complete: bool,
-    schema: String,
-}
-
-pub struct SqliteTableWriter {
+struct SqliteStorage {
     sink: SqliteTableSink,
     runtime: Runtime,
     pool: SqlitePool,
-    schema: SchemaRef,
-    schema_json: String,
     options: SqliteSinkOptions,
-    previous: Option<State>,
-    mode: WriteMode,
-    position: u64,
-    token: SqliteRecoveryToken,
     tx: Option<Transaction<'static, Sqlite>>,
-    closed: bool,
-    uncertain: bool,
-    #[cfg(test)]
-    lose_commit_ack: bool,
 }
 
-impl SqliteTableWriter {
-    fn ready(&self) -> Result<()> {
-        if self.uncertain {
-            return Err(error(
-                ErrorKind::UnknownOutcome,
-                "resolve the pending publication first",
-            ));
-        }
-        if self.closed {
-            return Err(error(ErrorKind::Invalid, "writer is closed"));
-        }
-        Ok(())
-    }
-
-    fn begin(&mut self) -> Result<()> {
-        self.ready()?;
-        if self.tx.is_some() {
-            return Ok(());
-        }
+impl Storage for SqliteStorage {
+    fn begin(
+        &mut self,
+        previous: Option<&State>,
+        mode: WriteMode,
+        schema: &SchemaRef,
+    ) -> Result<()> {
         let tx = self.runtime.block_on(async {
             let mut tx = self
                 .pool
@@ -265,22 +166,21 @@ impl SqliteTableWriter {
                 .await
                 .map_err(db_error)?;
             let current = state(&mut *tx, &self.sink.table).await?;
-            if current != self.previous {
+            if current.as_ref() != previous {
                 return Err(error(
                     ErrorKind::Conflict,
                     "table changed since this writer opened",
                 ));
             }
             let table = quoted(&self.sink.table)?;
-            if matches!(self.mode, WriteMode::Replace) {
+            if matches!(mode, WriteMode::Replace) {
                 sqlx::query(AssertSqlSafe(format!("DROP TABLE {table}")))
                     .execute(&mut *tx)
                     .await
                     .map_err(db_error)?;
             }
-            if !matches!(self.mode, WriteMode::Append) {
-                let columns = self
-                    .schema
+            if !matches!(mode, WriteMode::Append) {
+                let columns = schema
                     .fields()
                     .iter()
                     .map(|f| {
@@ -304,174 +204,59 @@ impl SqliteTableWriter {
         Ok(())
     }
 
-    fn publish(&mut self, complete: bool) -> Result<SqlitePublicationReceipt> {
-        self.begin()?;
-        let revision = self.previous.as_ref().map_or(Ok(0), |s| {
-            s.revision
-                .checked_add(1)
-                .ok_or_else(|| error(ErrorKind::Invalid, "revision overflow"))
-        })?;
-        let receipt = SqlitePublicationReceipt {
-            recovery: self.token.clone(),
-            revision,
-            progress: self.position,
-            complete,
-        };
-        let encoded = serde_json::to_string(&receipt)
-            .map_err(|e| error(ErrorKind::Invalid, e.to_string()))?;
-        let mut tx = self.tx.take().unwrap();
-        let staged = self.runtime.block_on(async {
+    fn stage(&mut self, receipt: &SqlitePublicationReceipt, schema: &str) -> Result<()> {
+        let tx = self.tx.as_mut().unwrap();
+        let encoded =
+            serde_json::to_string(receipt).map_err(|e| error(ErrorKind::Invalid, e.to_string()))?;
+        self.runtime.block_on(async {
             sqlx::query("INSERT INTO __fsspec_sink_tables (name, table_id, revision, position, complete, schema_json) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(name) DO UPDATE SET table_id=excluded.table_id, revision=excluded.revision, position=excluded.position, complete=excluded.complete, schema_json=excluded.schema_json")
-                .bind(&self.sink.table).bind(&self.token.table_id).bind(to_i64(revision)?).bind(to_i64(self.position)?).bind(complete).bind(&self.schema_json)
-                .execute(&mut *tx).await.map_err(db_error)?;
-            sqlx::query("INSERT INTO __fsspec_sink_commits (id, receipt) VALUES (?, ?)").bind(&self.token.publication_id).bind(encoded)
-                .execute(&mut *tx).await.map_err(db_error)?;
+                .bind(&self.sink.table).bind(&receipt.recovery.table_id).bind(to_i64(receipt.revision)?).bind(to_i64(receipt.progress)?).bind(receipt.complete).bind(schema)
+                .execute(&mut **tx).await.map_err(db_error)?;
+            sqlx::query("INSERT INTO __fsspec_sink_commits (id, receipt) VALUES (?, ?)").bind(&receipt.recovery.publication_id).bind(encoded)
+                .execute(&mut **tx).await.map_err(db_error)?;
             Ok(())
-        });
-        if let Err(e) = staged {
-            self.closed = true;
-            let _ = self.runtime.block_on(tx.rollback());
-            self.runtime.block_on(self.pool.close());
-            return Err(e);
-        }
-        let outcome = self.runtime.block_on(tx.commit());
-        #[cfg(test)]
-        let outcome = if self.lose_commit_ack && outcome.is_ok() {
-            Err(sqlx::Error::Protocol("lost commit acknowledgement".into()))
-        } else {
-            outcome
-        };
-        if let Err(e) = outcome {
-            self.uncertain = true;
-            self.runtime.block_on(self.pool.close());
-            return Err(error(
-                ErrorKind::UnknownOutcome,
-                format!("SQLite commit outcome needs resolution: {e}"),
-            ));
-        }
-        self.accept(&receipt);
-        Ok(receipt)
+        })
     }
-
-    fn accept(&mut self, receipt: &SqlitePublicationReceipt) {
-        self.previous = Some(State {
-            table_id: self.token.table_id.clone(),
-            revision: receipt.revision,
-            position: receipt.progress,
-            complete: receipt.complete,
-            schema: self.schema_json.clone(),
-        });
-        self.position = receipt.progress;
-        self.mode = WriteMode::Append;
-        self.closed = receipt.complete;
-        self.uncertain = false;
-        self.token.publication_id = Uuid::new_v4().to_string();
-        if self.closed {
-            self.runtime.block_on(self.pool.close());
-        }
+    fn commit(&mut self) -> Result<()> {
+        self.runtime
+            .block_on(self.tx.take().unwrap().commit())
+            .map_err(|e| {
+                error(
+                    ErrorKind::UnknownOutcome,
+                    format!("SQLite commit outcome needs resolution: {e}"),
+                )
+            })
     }
-}
-
-impl DataWriter for SqliteTableWriter {
-    type BatchReceipt = SqliteBatchReceipt;
-    type PublicationReceipt = SqlitePublicationReceipt;
-    type RecoveryToken = SqliteRecoveryToken;
-    fn schema(&self) -> SchemaRef {
-        Arc::clone(&self.schema)
-    }
-    fn progress_unit(&self) -> &str {
-        "rows"
-    }
-    fn position(&self) -> u64 {
-        self.position
-    }
-    fn recovery_token(&self) -> SqliteRecoveryToken {
-        self.token.clone()
-    }
-    fn resolve(&mut self, _action: RecoveryAction) -> Result<SqlitePublicationReceipt> {
-        if !self.uncertain {
-            return Err(error(ErrorKind::Invalid, "no unresolved publication"));
-        }
-        let receipt = self.sink.resolve(&self.token)?;
+    fn resolve(&mut self, token: &SqliteRecoveryToken) -> Result<SqlitePublicationReceipt> {
+        let receipt = self.sink.resolve(token)?;
         self.pool = self
             .runtime
             .block_on(connect(&self.sink.database, &self.options, false))?;
-        self.accept(&receipt);
         Ok(receipt)
     }
-    fn write_batch(
-        &mut self,
-        expected_position: u64,
-        key: &str,
-        batch: &RecordBatch,
-    ) -> Result<SqliteBatchReceipt> {
-        self.ready()?;
-        if key.is_empty() || key.len() > 1024 {
-            return Err(error(
-                ErrorKind::Invalid,
-                "retry key must contain 1 to 1024 bytes",
-            ));
-        }
-        if batch.schema() != self.schema || batch.num_rows() == 0 {
-            return Err(error(
-                ErrorKind::Invalid,
-                "batch must be nonempty with the writer's schema",
-            ));
-        }
-        if batch.get_array_memory_size() > self.options.max_batch_bytes {
-            return Err(error(ErrorKind::Invalid, "batch exceeds max_batch_bytes"));
-        }
-        let end = expected_position
-            .checked_add(batch.num_rows() as u64)
-            .filter(|n| *n <= i64::MAX as u64)
-            .ok_or_else(|| error(ErrorKind::Invalid, "position overflow"))?;
-        let receipt = SqliteBatchReceipt {
-            key: key.to_owned(),
-            start: expected_position,
-            end,
-            sha256: fingerprint(batch, expected_position)?,
-        };
-        self.begin()?;
-        let tx = self.tx.as_mut().unwrap();
-        let mut storage_failed = false;
-        let mut mutation_started = false;
-        let result = self.runtime.block_on(async {
-            let old: Option<String> = sqlx::query_scalar(
-                "SELECT receipt FROM __fsspec_sink_batches WHERE table_id=? AND key=?",
+    fn batch(&mut self, table_id: &str, key: &str) -> Result<Option<String>> {
+        self.runtime
+            .block_on(
+                sqlx::query_scalar(
+                    "SELECT receipt FROM __fsspec_sink_batches WHERE table_id=? AND key=?",
+                )
+                .bind(table_id)
+                .bind(key)
+                .fetch_optional(&mut **self.tx.as_mut().unwrap()),
             )
-            .bind(&self.token.table_id)
-            .bind(key)
-            .fetch_optional(&mut **tx)
-            .await
-            .map_err(|e| {
-                storage_failed = true;
-                db_error(e)
-            })?;
-            if let Some(old) = old {
-                let old: SqliteBatchReceipt = serde_json::from_str(&old)
-                    .map_err(|e| error(ErrorKind::Corrupt, e.to_string()))?;
-                return if old == receipt {
-                    Ok(old)
-                } else {
-                    Err(error(
-                        ErrorKind::Conflict,
-                        "retry key was used for a different batch or position",
-                    ))
-                };
-            }
-            if expected_position != self.position {
-                return Err(error(
-                    if expected_position > self.position {
-                        ErrorKind::Gap
-                    } else {
-                        ErrorKind::Conflict
-                    },
-                    "expected position does not match writer position",
-                ));
-            }
+            .map_err(db_error)
+    }
+    fn insert(
+        &mut self,
+        table_id: &str,
+        receipt: &SqliteBatchReceipt,
+        batch: &RecordBatch,
+    ) -> Result<()> {
+        let tx = self.tx.as_mut().unwrap();
+        self.runtime.block_on(async {
             let table = quoted(&self.sink.table)?;
-            let columns = self
-                .schema
+            let columns = batch
+                .schema()
                 .fields()
                 .iter()
                 .map(|f| quoted(f.name()))
@@ -481,60 +266,28 @@ impl DataWriter for SqliteTableWriter {
             let sql = format!("INSERT INTO {table} ({columns}) VALUES ({params})");
             let encoded = serde_json::to_string(&receipt)
                 .map_err(|e| error(ErrorKind::Invalid, e.to_string()))?;
-            mutation_started = true;
+
             for row in 0..batch.num_rows() {
                 let mut query = sqlx::query(AssertSqlSafe(sql.clone()));
                 for array in batch.columns() {
                     query = bind_arrow_value(query, array.as_ref(), row)
                         .map_err(|e| error(ErrorKind::Invalid, e.to_string()))?;
                 }
-                query.execute(&mut **tx).await.map_err(|e| {
-                    storage_failed = true;
-                    db_error(e)
-                })?;
+                query.execute(&mut **tx).await.map_err(db_error)?;
             }
             sqlx::query(
                 "INSERT INTO __fsspec_sink_batches (table_id, key, receipt) VALUES (?, ?, ?)",
             )
-            .bind(&self.token.table_id)
-            .bind(key)
+            .bind(table_id)
+            .bind(&receipt.key)
             .bind(encoded)
             .execute(&mut **tx)
             .await
-            .map_err(|e| {
-                storage_failed = true;
-                db_error(e)
-            })?;
-            self.position = end;
-            Ok(receipt)
-        });
-        if result.is_err() && (storage_failed || mutation_started) {
-            // SQLite may already have rolled back after I/O errors. Never reuse that transaction.
-            self.closed = true;
-            if let Some(tx) = self.tx.take() {
-                let _ = self.runtime.block_on(tx.rollback());
-            }
-            self.runtime.block_on(self.pool.close());
-        }
-        result
+            .map_err(db_error)?;
+            Ok(())
+        })
     }
-    fn flush(&mut self) -> Result<()> {
-        self.ready()
-    }
-    fn commit(&mut self) -> Result<SqlitePublicationReceipt> {
-        self.publish(false)
-    }
-    fn finish(&mut self) -> Result<SqlitePublicationReceipt> {
-        self.publish(true)
-    }
-    fn abort(&mut self) -> Result<()> {
-        if self.uncertain {
-            return Err(error(
-                ErrorKind::UnknownOutcome,
-                "resolve the pending publication before aborting",
-            ));
-        }
-        self.closed = true;
+    fn close(&mut self) -> Result<()> {
         let result = if let Some(tx) = self.tx.take() {
             self.runtime.block_on(tx.rollback()).map_err(db_error)
         } else {
@@ -543,21 +296,6 @@ impl DataWriter for SqliteTableWriter {
         self.runtime.block_on(self.pool.close());
         result
     }
-}
-impl Drop for SqliteTableWriter {
-    fn drop(&mut self) {
-        if let Some(tx) = self.tx.take() {
-            let _ = self.runtime.block_on(tx.rollback());
-        }
-        self.runtime.block_on(self.pool.close());
-    }
-}
-
-fn runtime() -> Result<Runtime> {
-    tokio::runtime::Builder::new_current_thread()
-        .enable_all()
-        .build()
-        .map_err(|e| error(ErrorKind::Unavailable, e.to_string()))
 }
 async fn connect(path: &str, options: &SqliteSinkOptions, create: bool) -> Result<SqlitePool> {
     let options = sqlx::sqlite::SqliteConnectOptions::new()
@@ -613,14 +351,6 @@ async fn lookup_receipt(
     }
     Ok(receipt)
 }
-fn to_i64(n: u64) -> Result<i64> {
-    i64::try_from(n).map_err(|_| error(ErrorKind::Invalid, "position or revision overflow"))
-}
-fn schema_json(schema: &SchemaRef) -> Result<String> {
-    serde_json::to_value(schema.as_ref())
-        .and_then(|v| serde_json::to_string(&v))
-        .map_err(|e| error(ErrorKind::Invalid, e.to_string()))
-}
 fn quoted(name: &str) -> Result<String> {
     quote_identifier(&Dialect::Sqlite, name).map_err(|e| error(ErrorKind::Invalid, e.to_string()))
 }
@@ -666,110 +396,6 @@ fn validate_schema(schema: &SchemaRef) -> Result<()> {
     }
     Ok(())
 }
-fn fingerprint(batch: &RecordBatch, position: u64) -> Result<String> {
-    let mut hash = Sha256::new();
-    hash.update(b"fsspec-db/sqlite-batch/1\0");
-    hash.update(position.to_le_bytes());
-    hash.update((batch.num_rows() as u64).to_le_bytes());
-    hash.update(schema_json(&batch.schema())?.as_bytes());
-    for array in batch.columns() {
-        for row in 0..batch.num_rows() {
-            hash.update([u8::from(array.is_valid(row))]);
-            if array.is_null(row) {
-                continue;
-            }
-            macro_rules! scalar {
-                ($ty:ty) => {
-                    hash.update(
-                        array
-                            .as_any()
-                            .downcast_ref::<$ty>()
-                            .unwrap()
-                            .value(row)
-                            .to_le_bytes(),
-                    )
-                };
-            }
-            macro_rules! bytes {
-                ($ty:ty) => {{
-                    let value: &[u8] = array
-                        .as_any()
-                        .downcast_ref::<$ty>()
-                        .unwrap()
-                        .value(row)
-                        .as_ref();
-                    hash.update((value.len() as u64).to_le_bytes());
-                    hash.update(value);
-                }};
-            }
-            match array.data_type() {
-                DataType::Boolean => hash.update([u8::from(
-                    array
-                        .as_any()
-                        .downcast_ref::<BooleanArray>()
-                        .unwrap()
-                        .value(row),
-                )]),
-                DataType::Int8 => scalar!(Int8Array),
-                DataType::Int16 => scalar!(Int16Array),
-                DataType::Int32 => scalar!(Int32Array),
-                DataType::Int64 => scalar!(Int64Array),
-                DataType::UInt8 => scalar!(UInt8Array),
-                DataType::UInt16 => scalar!(UInt16Array),
-                DataType::UInt32 => scalar!(UInt32Array),
-                DataType::UInt64 => {
-                    if array
-                        .as_any()
-                        .downcast_ref::<UInt64Array>()
-                        .unwrap()
-                        .value(row)
-                        > i64::MAX as u64
-                    {
-                        return Err(error(ErrorKind::Invalid, "UInt64 exceeds SQLite INTEGER"));
-                    }
-                    scalar!(UInt64Array);
-                }
-                DataType::Float32 => {
-                    if !array
-                        .as_any()
-                        .downcast_ref::<Float32Array>()
-                        .unwrap()
-                        .value(row)
-                        .is_finite()
-                    {
-                        return Err(error(ErrorKind::Invalid, "nonfinite float"));
-                    }
-                    scalar!(Float32Array);
-                }
-                DataType::Float64 => {
-                    if !array
-                        .as_any()
-                        .downcast_ref::<Float64Array>()
-                        .unwrap()
-                        .value(row)
-                        .is_finite()
-                    {
-                        return Err(error(ErrorKind::Invalid, "nonfinite float"));
-                    }
-                    scalar!(Float64Array);
-                }
-                DataType::Utf8 => bytes!(StringArray),
-                DataType::LargeUtf8 => bytes!(LargeStringArray),
-                DataType::Binary => bytes!(BinaryArray),
-                DataType::LargeBinary => bytes!(LargeBinaryArray),
-                _ => return Err(error(ErrorKind::NotSupported, "unsupported batch type")),
-            }
-        }
-    }
-    Ok(format!("{:x}", hash.finalize()))
-}
-fn error(kind: ErrorKind, message: impl Into<String>) -> OperationError {
-    OperationError::Detailed {
-        kind,
-        message: message.into(),
-        retry_safe: matches!(kind, ErrorKind::Unavailable | ErrorKind::Timeout),
-    }
-}
 fn db_error(e: sqlx::Error) -> OperationError {
     let kind = match &e {
         sqlx::Error::Database(d) => match d
@@ -787,35 +413,4 @@ fn db_error(e: sqlx::Error) -> OperationError {
         _ => ErrorKind::Io,
     };
     error(kind, e.to_string())
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    #[test]
-    fn lost_commit_acknowledgement_resolves_and_writer_can_continue() {
-        let dir = tempfile::tempdir().unwrap();
-        let sink = SqliteTableSink::new(dir.path().join("data.db"), "events").unwrap();
-        let batch =
-            RecordBatch::try_from_iter([("id", Arc::new(Int64Array::from(vec![1])) as ArrayRef)])
-                .unwrap();
-        let mut w = sink
-            .open_writer(batch.schema(), WriteMode::Create, Default::default())
-            .unwrap();
-        let token = w.recovery_token();
-        let first = w.write_batch(0, "first", &batch).unwrap();
-        w.lose_commit_ack = true;
-        assert_eq!(w.commit().unwrap_err().kind(), ErrorKind::UnknownOutcome);
-        assert_eq!(w.recovery_token(), token);
-        assert_eq!(w.abort().unwrap_err().kind(), ErrorKind::UnknownOutcome);
-        assert_eq!(
-            w.write_batch(1, "next", &batch).unwrap_err().kind(),
-            ErrorKind::UnknownOutcome
-        );
-        assert_eq!(w.resolve(RecoveryAction::Observe).unwrap().progress, 1);
-        assert_eq!(w.write_batch(0, "first", &batch).unwrap(), first);
-        w.write_batch(1, "next", &batch).unwrap();
-        w.lose_commit_ack = false;
-        assert!(w.finish().unwrap().complete);
-    }
 }

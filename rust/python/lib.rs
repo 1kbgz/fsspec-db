@@ -11,6 +11,7 @@ fn fsspec_db(m: &Bound<PyModule>) -> PyResult<()> {
     dialect::register(m)?;
     registry::register(m.py())?;
     m.add_class::<sink::PySqliteSink>()?;
+    m.add_class::<sink::PyPostgresSink>()?;
     m.add_class::<sink::PySqliteWriter>()?;
     m.add_function(wrap_pyfunction!(registry::linked_to_libfsspec, m)?)?;
     m.add_class::<database::PyDatabaseFs>()?;

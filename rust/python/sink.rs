@@ -1,7 +1,9 @@
 use std::{sync::Mutex, time::Duration};
 
 use fsspec_data::sink::{DataSink, DataWriter, RecoveryAction, WriteMode};
-use fsspec_db::{ipc_to_arrow, SqliteSinkOptions, SqliteTableSink, SqliteTableWriter};
+use fsspec_db::{
+    ipc_to_arrow, PostgresTableSink, SqliteSinkOptions, SqliteTableSink, SqliteTableWriter,
+};
 use fsspec_rs::{ErrorKind, OperationError};
 use pyo3::{
     exceptions::{
@@ -53,41 +55,78 @@ impl PySqliteSink {
         max_batch_bytes: usize,
         busy_timeout: f64,
     ) -> PyResult<PySqliteWriter> {
-        let mode = match mode {
-            "create" => WriteMode::Create,
-            "append" => WriteMode::Append,
-            "replace" => WriteMode::Replace,
-            _ => {
-                return Err(PyValueError::new_err(
-                    "mode must be create, append, or replace",
-                ))
-            }
-        };
-        let timeout = Duration::try_from_secs_f64(busy_timeout)
-            .map_err(|_| PyValueError::new_err("busy_timeout must be finite and nonnegative"))?;
-        py.detach(|| {
-            let reader = ipc_to_arrow(schema).map_err(|e| PyValueError::new_err(e.to_string()))?;
-            let writer = self
-                .inner
-                .open_writer(
-                    reader.schema(),
-                    mode,
-                    SqliteSinkOptions {
-                        max_batch_bytes,
-                        busy_timeout: timeout,
-                    },
-                )
-                .map_err(py_error)?;
-            Ok(PySqliteWriter {
-                inner: Mutex::new(writer),
-            })
-        })
+        open_writer(&self.inner, py, schema, mode, max_batch_bytes, busy_timeout)
     }
     fn resolve(&self, py: Python<'_>, token: &str) -> PyResult<String> {
         let token =
             serde_json::from_str(token).map_err(|e| PyValueError::new_err(e.to_string()))?;
         py.detach(|| json(self.inner.resolve(&token).map_err(py_error)?))
     }
+}
+#[pyclass(name = "RustPostgresSink")]
+pub struct PyPostgresSink {
+    inner: PostgresTableSink,
+}
+#[pymethods]
+impl PyPostgresSink {
+    #[new]
+    fn new(dsn: &str, schema: &str, table: &str) -> PyResult<Self> {
+        Ok(Self {
+            inner: PostgresTableSink::new(dsn, schema, table).map_err(py_error)?,
+        })
+    }
+    fn open_writer(
+        &self,
+        py: Python<'_>,
+        schema: Vec<u8>,
+        mode: &str,
+        max_batch_bytes: usize,
+        busy_timeout: f64,
+    ) -> PyResult<PySqliteWriter> {
+        open_writer(&self.inner, py, schema, mode, max_batch_bytes, busy_timeout)
+    }
+    fn resolve(&self, py: Python<'_>, token: &str) -> PyResult<String> {
+        let token =
+            serde_json::from_str(token).map_err(|e| PyValueError::new_err(e.to_string()))?;
+        py.detach(|| json(self.inner.resolve(&token).map_err(py_error)?))
+    }
+}
+fn open_writer(
+    sink: &(impl DataSink<Options = SqliteSinkOptions, Writer = SqliteTableWriter> + Sync),
+    py: Python<'_>,
+    schema: Vec<u8>,
+    mode: &str,
+    max_batch_bytes: usize,
+    busy_timeout: f64,
+) -> PyResult<PySqliteWriter> {
+    let mode = match mode {
+        "create" => WriteMode::Create,
+        "append" => WriteMode::Append,
+        "replace" => WriteMode::Replace,
+        _ => {
+            return Err(PyValueError::new_err(
+                "mode must be create, append, or replace",
+            ))
+        }
+    };
+    let timeout = Duration::try_from_secs_f64(busy_timeout)
+        .map_err(|_| PyValueError::new_err("busy_timeout must be finite and nonnegative"))?;
+    py.detach(|| {
+        let reader = ipc_to_arrow(schema).map_err(|e| PyValueError::new_err(e.to_string()))?;
+        let writer = sink
+            .open_writer(
+                reader.schema(),
+                mode,
+                SqliteSinkOptions {
+                    max_batch_bytes,
+                    busy_timeout: timeout,
+                },
+            )
+            .map_err(py_error)?;
+        Ok(PySqliteWriter {
+            inner: Mutex::new(writer),
+        })
+    })
 }
 #[pyclass(name = "RustSqliteWriter")]
 pub struct PySqliteWriter {
