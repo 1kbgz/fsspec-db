@@ -309,6 +309,9 @@
     <a href="#fsspec_db.OdbcDatabaseFileSystem">OdbcDatabaseFileSystem</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
+    <a href="#fsspec_db.PostgresBatchReceipt">PostgresBatchReceipt</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
     <a href="#fsspec_db.PostgresDatabaseFileSystem">PostgresDatabaseFileSystem</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
@@ -328,6 +331,21 @@
   </li>
   <li class="fd-toc-item" data-depth="3">
     <a href="#fsspec_db.PostgresDatabaseFileSystem.unstrip_protocol">PostgresDatabaseFileSystem.unstrip_protocol()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#fsspec_db.PostgresPublicationReceipt">PostgresPublicationReceipt</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#fsspec_db.PostgresRecoveryToken">PostgresRecoveryToken</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#fsspec_db.PostgresSinkOptions">PostgresSinkOptions</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#fsspec_db.PostgresTableSink">PostgresTableSink</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#fsspec_db.PostgresTableWriter">PostgresTableWriter</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#fsspec_db.PyDatabaseFileSystem">PyDatabaseFileSystem</a>
@@ -418,9 +436,6 @@
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#fsspec_db.SQLiteTableSink">SQLiteTableSink</a>
-  </li>
-  <li class="fd-toc-item" data-depth="3">
-    <a href="#fsspec_db.SQLiteTableSink.resolve">SQLiteTableSink.resolve()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#fsspec_db.SQLiteTableWriter">SQLiteTableWriter</a>
@@ -546,6 +561,39 @@
     <a href="#sqlite-table-sink">SQLite Table Sink</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
+    <a href="#fsspec_db.sink.DatabaseBatchReceipt">DatabaseBatchReceipt</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#fsspec_db.sink.DatabasePublicationReceipt">DatabasePublicationReceipt</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#fsspec_db.sink.DatabaseRecoveryToken">DatabaseRecoveryToken</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#fsspec_db.sink.DatabaseSinkOptions">DatabaseSinkOptions</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#fsspec_db.sink.DatabaseTableWriter">DatabaseTableWriter</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#fsspec_db.sink.PostgresBatchReceipt">PostgresBatchReceipt</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#fsspec_db.sink.PostgresPublicationReceipt">PostgresPublicationReceipt</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#fsspec_db.sink.PostgresRecoveryToken">PostgresRecoveryToken</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#fsspec_db.sink.PostgresSinkOptions">PostgresSinkOptions</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#fsspec_db.sink.PostgresTableSink">PostgresTableSink</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#fsspec_db.sink.PostgresTableWriter">PostgresTableWriter</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
     <a href="#fsspec_db.sink.SQLiteBatchReceipt">SQLiteBatchReceipt</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
@@ -559,9 +607,6 @@
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#fsspec_db.sink.SQLiteTableSink">SQLiteTableSink</a>
-  </li>
-  <li class="fd-toc-item" data-depth="3">
-    <a href="#fsspec_db.sink.SQLiteTableSink.resolve">SQLiteTableSink.resolve()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#fsspec_db.sink.SQLiteTableWriter">SQLiteTableWriter</a>
@@ -1180,6 +1225,12 @@ the result of <code class="docutils literal notranslate"><span class="pre">info(
 <dd><p>Bases: <a class="reference internal" href="#fsspec_db.python.PyDatabaseFileSystem" title="fsspec_db.python.PyDatabaseFileSystem"><code class="xref py py-class docutils literal notranslate"><span class="pre">PyDatabaseFileSystem</span></code></a></p>
 </dd></dl>
 
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fsspec_db.PostgresBatchReceipt">
+<span class="sig-prename descclassname"><span class="pre">fsspec_db.</span></span><span class="sig-name descname"><span class="pre">PostgresBatchReceipt</span></span><a class="headerlink" href="#fsspec_db.PostgresBatchReceipt" title="Link to this definition">¶</a></dt>
+<dd><p>alias of <a class="reference internal" href="#fsspec_db.sink.DatabaseBatchReceipt" title="fsspec_db.sink.DatabaseBatchReceipt"><code class="xref py py-class docutils literal notranslate"><span class="pre">DatabaseBatchReceipt</span></code></a></p>
+</dd></dl>
+
 <dl class="py class">
 <dt class="sig sig-object py" id="fsspec_db.PostgresDatabaseFileSystem">
 <em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">fsspec_db.</span></span><span class="sig-name descname"><span class="pre">PostgresDatabaseFileSystem</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fsspec_db/postgres.html#PostgresDatabaseFileSystem"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fsspec_db.PostgresDatabaseFileSystem" title="Link to this definition">¶</a></dt>
@@ -1286,6 +1337,37 @@ the result of <code class="docutils literal notranslate"><span class="pre">info(
 <dd><p>The URL of <code class="docutils literal notranslate"><span class="pre">name</span></code> in this database, without the DSN’s password.</p>
 </dd></dl>
 
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fsspec_db.PostgresPublicationReceipt">
+<span class="sig-prename descclassname"><span class="pre">fsspec_db.</span></span><span class="sig-name descname"><span class="pre">PostgresPublicationReceipt</span></span><a class="headerlink" href="#fsspec_db.PostgresPublicationReceipt" title="Link to this definition">¶</a></dt>
+<dd><p>alias of <a class="reference internal" href="#fsspec_db.sink.DatabasePublicationReceipt" title="fsspec_db.sink.DatabasePublicationReceipt"><code class="xref py py-class docutils literal notranslate"><span class="pre">DatabasePublicationReceipt</span></code></a></p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fsspec_db.PostgresRecoveryToken">
+<span class="sig-prename descclassname"><span class="pre">fsspec_db.</span></span><span class="sig-name descname"><span class="pre">PostgresRecoveryToken</span></span><a class="headerlink" href="#fsspec_db.PostgresRecoveryToken" title="Link to this definition">¶</a></dt>
+<dd><p>alias of <a class="reference internal" href="#fsspec_db.sink.DatabaseRecoveryToken" title="fsspec_db.sink.DatabaseRecoveryToken"><code class="xref py py-class docutils literal notranslate"><span class="pre">DatabaseRecoveryToken</span></code></a></p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fsspec_db.PostgresSinkOptions">
+<span class="sig-prename descclassname"><span class="pre">fsspec_db.</span></span><span class="sig-name descname"><span class="pre">PostgresSinkOptions</span></span><a class="headerlink" href="#fsspec_db.PostgresSinkOptions" title="Link to this definition">¶</a></dt>
+<dd><p>alias of <a class="reference internal" href="#fsspec_db.sink.DatabaseSinkOptions" title="fsspec_db.sink.DatabaseSinkOptions"><code class="xref py py-class docutils literal notranslate"><span class="pre">DatabaseSinkOptions</span></code></a></p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="fsspec_db.PostgresTableSink">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">fsspec_db.</span></span><span class="sig-name descname"><span class="pre">PostgresTableSink</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dsn</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">schema</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">table</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fsspec_db/sink.html#PostgresTableSink"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fsspec_db.PostgresTableSink" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">_TableSink</span></code></p>
+<p>A DataSink for a managed table in an existing PostgreSQL schema.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fsspec_db.PostgresTableWriter">
+<span class="sig-prename descclassname"><span class="pre">fsspec_db.</span></span><span class="sig-name descname"><span class="pre">PostgresTableWriter</span></span><a class="headerlink" href="#fsspec_db.PostgresTableWriter" title="Link to this definition">¶</a></dt>
+<dd><p>alias of <a class="reference internal" href="#fsspec_db.sink.DatabaseTableWriter" title="fsspec_db.sink.DatabaseTableWriter"><code class="xref py py-class docutils literal notranslate"><span class="pre">DatabaseTableWriter</span></code></a></p>
 </dd></dl>
 
 <dl class="py class">
@@ -1465,10 +1547,10 @@ the result of <code class="docutils literal notranslate"><span class="pre">info(
 <dd><p>Bases: <a class="reference internal" href="#fsspec_db.python.PyDatabaseFileSystem" title="fsspec_db.python.PyDatabaseFileSystem"><code class="xref py py-class docutils literal notranslate"><span class="pre">PyDatabaseFileSystem</span></code></a></p>
 </dd></dl>
 
-<dl class="py class">
+<dl class="py attribute">
 <dt class="sig sig-object py" id="fsspec_db.SQLiteBatchReceipt">
-<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">fsspec_db.</span></span><span class="sig-name descname"><span class="pre">SQLiteBatchReceipt</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">key</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="s"><span class="pre">'str'</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">start</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="s"><span class="pre">'int'</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">end</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="s"><span class="pre">'int'</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sha256</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="s"><span class="pre">'str'</span></span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fsspec_db/sink.html#SQLiteBatchReceipt"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fsspec_db.SQLiteBatchReceipt" title="Link to this definition">¶</a></dt>
-<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<span class="sig-prename descclassname"><span class="pre">fsspec_db.</span></span><span class="sig-name descname"><span class="pre">SQLiteBatchReceipt</span></span><a class="headerlink" href="#fsspec_db.SQLiteBatchReceipt" title="Link to this definition">¶</a></dt>
+<dd><p>alias of <a class="reference internal" href="#fsspec_db.sink.DatabaseBatchReceipt" title="fsspec_db.sink.DatabaseBatchReceipt"><code class="xref py py-class docutils literal notranslate"><span class="pre">DatabaseBatchReceipt</span></code></a></p>
 </dd></dl>
 
 <dl class="py class">
@@ -1581,42 +1663,35 @@ It reopens the same path when the database name ends in a SQLite suffix.</p>
 
 </dd></dl>
 
-<dl class="py class">
+<dl class="py attribute">
 <dt class="sig sig-object py" id="fsspec_db.SQLitePublicationReceipt">
-<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">fsspec_db.</span></span><span class="sig-name descname"><span class="pre">SQLitePublicationReceipt</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">recovery</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="s"><span class="pre">'SQLiteRecoveryToken'</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">revision</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="s"><span class="pre">'int'</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">progress</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="s"><span class="pre">'int'</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">complete</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="s"><span class="pre">'bool'</span></span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fsspec_db/sink.html#SQLitePublicationReceipt"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fsspec_db.SQLitePublicationReceipt" title="Link to this definition">¶</a></dt>
-<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<span class="sig-prename descclassname"><span class="pre">fsspec_db.</span></span><span class="sig-name descname"><span class="pre">SQLitePublicationReceipt</span></span><a class="headerlink" href="#fsspec_db.SQLitePublicationReceipt" title="Link to this definition">¶</a></dt>
+<dd><p>alias of <a class="reference internal" href="#fsspec_db.sink.DatabasePublicationReceipt" title="fsspec_db.sink.DatabasePublicationReceipt"><code class="xref py py-class docutils literal notranslate"><span class="pre">DatabasePublicationReceipt</span></code></a></p>
 </dd></dl>
 
-<dl class="py class">
+<dl class="py attribute">
 <dt class="sig sig-object py" id="fsspec_db.SQLiteRecoveryToken">
-<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">fsspec_db.</span></span><span class="sig-name descname"><span class="pre">SQLiteRecoveryToken</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">database</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="s"><span class="pre">'str'</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">table</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="s"><span class="pre">'str'</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">table_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="s"><span class="pre">'str'</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">publication_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="s"><span class="pre">'str'</span></span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fsspec_db/sink.html#SQLiteRecoveryToken"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fsspec_db.SQLiteRecoveryToken" title="Link to this definition">¶</a></dt>
-<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<span class="sig-prename descclassname"><span class="pre">fsspec_db.</span></span><span class="sig-name descname"><span class="pre">SQLiteRecoveryToken</span></span><a class="headerlink" href="#fsspec_db.SQLiteRecoveryToken" title="Link to this definition">¶</a></dt>
+<dd><p>alias of <a class="reference internal" href="#fsspec_db.sink.DatabaseRecoveryToken" title="fsspec_db.sink.DatabaseRecoveryToken"><code class="xref py py-class docutils literal notranslate"><span class="pre">DatabaseRecoveryToken</span></code></a></p>
 </dd></dl>
 
-<dl class="py class">
+<dl class="py attribute">
 <dt class="sig sig-object py" id="fsspec_db.SQLiteSinkOptions">
-<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">fsspec_db.</span></span><span class="sig-name descname"><span class="pre">SQLiteSinkOptions</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">max_batch_bytes</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="s"><span class="pre">'int'</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">8388608</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">busy_timeout</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="s"><span class="pre">'float'</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1.0</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fsspec_db/sink.html#SQLiteSinkOptions"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fsspec_db.SQLiteSinkOptions" title="Link to this definition">¶</a></dt>
-<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<span class="sig-prename descclassname"><span class="pre">fsspec_db.</span></span><span class="sig-name descname"><span class="pre">SQLiteSinkOptions</span></span><a class="headerlink" href="#fsspec_db.SQLiteSinkOptions" title="Link to this definition">¶</a></dt>
+<dd><p>alias of <a class="reference internal" href="#fsspec_db.sink.DatabaseSinkOptions" title="fsspec_db.sink.DatabaseSinkOptions"><code class="xref py py-class docutils literal notranslate"><span class="pre">DatabaseSinkOptions</span></code></a></p>
 </dd></dl>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="fsspec_db.SQLiteTableSink">
 <em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">fsspec_db.</span></span><span class="sig-name descname"><span class="pre">SQLiteTableSink</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">database</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">PathLike</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">table</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fsspec_db/sink.html#SQLiteTableSink"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fsspec_db.SQLiteTableSink" title="Link to this definition">¶</a></dt>
-<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">_TableSink</span></code></p>
 <p>A DataSink for one managed table in a SQLite file’s main schema.</p>
-<dl class="py method">
-<dt class="sig sig-object py" id="fsspec_db.SQLiteTableSink.resolve">
-<span class="sig-name descname"><span class="pre">resolve</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">token</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#fsspec_db.sink.SQLiteRecoveryToken" title="fsspec_db.sink.SQLiteRecoveryToken"><span class="pre">SQLiteRecoveryToken</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#fsspec_db.sink.SQLitePublicationReceipt" title="fsspec_db.sink.SQLitePublicationReceipt"><span class="pre">SQLitePublicationReceipt</span></a></span></span><a class="reference internal" href="../../_modules/fsspec_db/sink.html#SQLiteTableSink.resolve"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fsspec_db.SQLiteTableSink.resolve" title="Link to this definition">¶</a></dt>
-<dd><p>Read a durable commit marker; absence raises unknown_outcome.</p>
 </dd></dl>
 
-</dd></dl>
-
-<dl class="py class">
+<dl class="py attribute">
 <dt class="sig sig-object py" id="fsspec_db.SQLiteTableWriter">
-<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">fsspec_db.</span></span><span class="sig-name descname"><span class="pre">SQLiteTableWriter</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">native</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">schema</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Schema</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">options</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#fsspec_db.sink.SQLiteSinkOptions" title="fsspec_db.sink.SQLiteSinkOptions"><span class="pre">SQLiteSinkOptions</span></a></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fsspec_db/sink.html#SQLiteTableWriter"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fsspec_db.SQLiteTableWriter" title="Link to this definition">¶</a></dt>
-<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
-<p>A DataWriter; pending rows remain in one transaction until publication.</p>
+<span class="sig-prename descclassname"><span class="pre">fsspec_db.</span></span><span class="sig-name descname"><span class="pre">SQLiteTableWriter</span></span><a class="headerlink" href="#fsspec_db.SQLiteTableWriter" title="Link to this definition">¶</a></dt>
+<dd><p>alias of <a class="reference internal" href="#fsspec_db.sink.DatabaseTableWriter" title="fsspec_db.sink.DatabaseTableWriter"><code class="xref py py-class docutils literal notranslate"><span class="pre">DatabaseTableWriter</span></code></a></p>
 </dd></dl>
 
 <dl class="py class">
@@ -2063,49 +2138,110 @@ It reopens the same path when the database name ends in a SQLite suffix.</p>
 <h2>SQLite Table Sink<a class="headerlink" href="#sqlite-table-sink" title="Link to this heading">¶</a></h2>
 <p>The <a class="reference internal" href="sqlite-sink.html"><span class="std std-doc">SQLite sink reference</span></a> describes positioned writes,
 publication receipts, and recovery.</p>
-<p id="module-fsspec_db.sink">Positioned Arrow writes to file-backed, sink-managed SQLite tables.</p>
+<p id="module-fsspec_db.sink">Positioned Arrow writes to sink-managed SQLite and PostgreSQL tables.</p>
 <dl class="py class">
+<dt class="sig sig-object py" id="fsspec_db.sink.DatabaseBatchReceipt">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">fsspec_db.sink.</span></span><span class="sig-name descname"><span class="pre">DatabaseBatchReceipt</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">key</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="s"><span class="pre">'str'</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">start</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="s"><span class="pre">'int'</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">end</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="s"><span class="pre">'int'</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sha256</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="s"><span class="pre">'str'</span></span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fsspec_db/sink.html#DatabaseBatchReceipt"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fsspec_db.sink.DatabaseBatchReceipt" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="fsspec_db.sink.DatabasePublicationReceipt">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">fsspec_db.sink.</span></span><span class="sig-name descname"><span class="pre">DatabasePublicationReceipt</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">recovery</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="s"><span class="pre">'DatabaseRecoveryToken'</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">revision</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="s"><span class="pre">'int'</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">progress</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="s"><span class="pre">'int'</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">complete</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="s"><span class="pre">'bool'</span></span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fsspec_db/sink.html#DatabasePublicationReceipt"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fsspec_db.sink.DatabasePublicationReceipt" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="fsspec_db.sink.DatabaseRecoveryToken">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">fsspec_db.sink.</span></span><span class="sig-name descname"><span class="pre">DatabaseRecoveryToken</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">database</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="s"><span class="pre">'str'</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">table</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="s"><span class="pre">'str'</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">table_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="s"><span class="pre">'str'</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">publication_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="s"><span class="pre">'str'</span></span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fsspec_db/sink.html#DatabaseRecoveryToken"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fsspec_db.sink.DatabaseRecoveryToken" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="fsspec_db.sink.DatabaseSinkOptions">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">fsspec_db.sink.</span></span><span class="sig-name descname"><span class="pre">DatabaseSinkOptions</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">max_batch_bytes</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="s"><span class="pre">'int'</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">8388608</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">busy_timeout</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="s"><span class="pre">'float'</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1.0</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fsspec_db/sink.html#DatabaseSinkOptions"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fsspec_db.sink.DatabaseSinkOptions" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="fsspec_db.sink.DatabaseTableWriter">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">fsspec_db.sink.</span></span><span class="sig-name descname"><span class="pre">DatabaseTableWriter</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">native</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">schema</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Schema</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">options</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#fsspec_db.sink.DatabaseSinkOptions" title="fsspec_db.sink.DatabaseSinkOptions"><span class="pre">DatabaseSinkOptions</span></a></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fsspec_db/sink.html#DatabaseTableWriter"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fsspec_db.sink.DatabaseTableWriter" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>A DataWriter; pending rows remain in one transaction until publication.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fsspec_db.sink.PostgresBatchReceipt">
+<span class="sig-prename descclassname"><span class="pre">fsspec_db.sink.</span></span><span class="sig-name descname"><span class="pre">PostgresBatchReceipt</span></span><a class="headerlink" href="#fsspec_db.sink.PostgresBatchReceipt" title="Link to this definition">¶</a></dt>
+<dd><p>alias of <a class="reference internal" href="#fsspec_db.sink.DatabaseBatchReceipt" title="fsspec_db.sink.DatabaseBatchReceipt"><code class="xref py py-class docutils literal notranslate"><span class="pre">DatabaseBatchReceipt</span></code></a></p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fsspec_db.sink.PostgresPublicationReceipt">
+<span class="sig-prename descclassname"><span class="pre">fsspec_db.sink.</span></span><span class="sig-name descname"><span class="pre">PostgresPublicationReceipt</span></span><a class="headerlink" href="#fsspec_db.sink.PostgresPublicationReceipt" title="Link to this definition">¶</a></dt>
+<dd><p>alias of <a class="reference internal" href="#fsspec_db.sink.DatabasePublicationReceipt" title="fsspec_db.sink.DatabasePublicationReceipt"><code class="xref py py-class docutils literal notranslate"><span class="pre">DatabasePublicationReceipt</span></code></a></p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fsspec_db.sink.PostgresRecoveryToken">
+<span class="sig-prename descclassname"><span class="pre">fsspec_db.sink.</span></span><span class="sig-name descname"><span class="pre">PostgresRecoveryToken</span></span><a class="headerlink" href="#fsspec_db.sink.PostgresRecoveryToken" title="Link to this definition">¶</a></dt>
+<dd><p>alias of <a class="reference internal" href="#fsspec_db.sink.DatabaseRecoveryToken" title="fsspec_db.sink.DatabaseRecoveryToken"><code class="xref py py-class docutils literal notranslate"><span class="pre">DatabaseRecoveryToken</span></code></a></p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fsspec_db.sink.PostgresSinkOptions">
+<span class="sig-prename descclassname"><span class="pre">fsspec_db.sink.</span></span><span class="sig-name descname"><span class="pre">PostgresSinkOptions</span></span><a class="headerlink" href="#fsspec_db.sink.PostgresSinkOptions" title="Link to this definition">¶</a></dt>
+<dd><p>alias of <a class="reference internal" href="#fsspec_db.sink.DatabaseSinkOptions" title="fsspec_db.sink.DatabaseSinkOptions"><code class="xref py py-class docutils literal notranslate"><span class="pre">DatabaseSinkOptions</span></code></a></p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="fsspec_db.sink.PostgresTableSink">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">fsspec_db.sink.</span></span><span class="sig-name descname"><span class="pre">PostgresTableSink</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dsn</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">schema</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">table</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fsspec_db/sink.html#PostgresTableSink"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fsspec_db.sink.PostgresTableSink" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">_TableSink</span></code></p>
+<p>A DataSink for a managed table in an existing PostgreSQL schema.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="fsspec_db.sink.PostgresTableWriter">
+<span class="sig-prename descclassname"><span class="pre">fsspec_db.sink.</span></span><span class="sig-name descname"><span class="pre">PostgresTableWriter</span></span><a class="headerlink" href="#fsspec_db.sink.PostgresTableWriter" title="Link to this definition">¶</a></dt>
+<dd><p>alias of <a class="reference internal" href="#fsspec_db.sink.DatabaseTableWriter" title="fsspec_db.sink.DatabaseTableWriter"><code class="xref py py-class docutils literal notranslate"><span class="pre">DatabaseTableWriter</span></code></a></p>
+</dd></dl>
+
+<dl class="py attribute">
 <dt class="sig sig-object py" id="fsspec_db.sink.SQLiteBatchReceipt">
-<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">fsspec_db.sink.</span></span><span class="sig-name descname"><span class="pre">SQLiteBatchReceipt</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">key</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="s"><span class="pre">'str'</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">start</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="s"><span class="pre">'int'</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">end</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="s"><span class="pre">'int'</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sha256</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="s"><span class="pre">'str'</span></span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fsspec_db/sink.html#SQLiteBatchReceipt"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fsspec_db.sink.SQLiteBatchReceipt" title="Link to this definition">¶</a></dt>
-<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<span class="sig-prename descclassname"><span class="pre">fsspec_db.sink.</span></span><span class="sig-name descname"><span class="pre">SQLiteBatchReceipt</span></span><a class="headerlink" href="#fsspec_db.sink.SQLiteBatchReceipt" title="Link to this definition">¶</a></dt>
+<dd><p>alias of <a class="reference internal" href="#fsspec_db.sink.DatabaseBatchReceipt" title="fsspec_db.sink.DatabaseBatchReceipt"><code class="xref py py-class docutils literal notranslate"><span class="pre">DatabaseBatchReceipt</span></code></a></p>
 </dd></dl>
 
-<dl class="py class">
+<dl class="py attribute">
 <dt class="sig sig-object py" id="fsspec_db.sink.SQLitePublicationReceipt">
-<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">fsspec_db.sink.</span></span><span class="sig-name descname"><span class="pre">SQLitePublicationReceipt</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">recovery</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="s"><span class="pre">'SQLiteRecoveryToken'</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">revision</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="s"><span class="pre">'int'</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">progress</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="s"><span class="pre">'int'</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">complete</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="s"><span class="pre">'bool'</span></span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fsspec_db/sink.html#SQLitePublicationReceipt"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fsspec_db.sink.SQLitePublicationReceipt" title="Link to this definition">¶</a></dt>
-<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<span class="sig-prename descclassname"><span class="pre">fsspec_db.sink.</span></span><span class="sig-name descname"><span class="pre">SQLitePublicationReceipt</span></span><a class="headerlink" href="#fsspec_db.sink.SQLitePublicationReceipt" title="Link to this definition">¶</a></dt>
+<dd><p>alias of <a class="reference internal" href="#fsspec_db.sink.DatabasePublicationReceipt" title="fsspec_db.sink.DatabasePublicationReceipt"><code class="xref py py-class docutils literal notranslate"><span class="pre">DatabasePublicationReceipt</span></code></a></p>
 </dd></dl>
 
-<dl class="py class">
+<dl class="py attribute">
 <dt class="sig sig-object py" id="fsspec_db.sink.SQLiteRecoveryToken">
-<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">fsspec_db.sink.</span></span><span class="sig-name descname"><span class="pre">SQLiteRecoveryToken</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">database</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="s"><span class="pre">'str'</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">table</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="s"><span class="pre">'str'</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">table_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="s"><span class="pre">'str'</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">publication_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="s"><span class="pre">'str'</span></span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fsspec_db/sink.html#SQLiteRecoveryToken"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fsspec_db.sink.SQLiteRecoveryToken" title="Link to this definition">¶</a></dt>
-<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<span class="sig-prename descclassname"><span class="pre">fsspec_db.sink.</span></span><span class="sig-name descname"><span class="pre">SQLiteRecoveryToken</span></span><a class="headerlink" href="#fsspec_db.sink.SQLiteRecoveryToken" title="Link to this definition">¶</a></dt>
+<dd><p>alias of <a class="reference internal" href="#fsspec_db.sink.DatabaseRecoveryToken" title="fsspec_db.sink.DatabaseRecoveryToken"><code class="xref py py-class docutils literal notranslate"><span class="pre">DatabaseRecoveryToken</span></code></a></p>
 </dd></dl>
 
-<dl class="py class">
+<dl class="py attribute">
 <dt class="sig sig-object py" id="fsspec_db.sink.SQLiteSinkOptions">
-<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">fsspec_db.sink.</span></span><span class="sig-name descname"><span class="pre">SQLiteSinkOptions</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">max_batch_bytes</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="s"><span class="pre">'int'</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">8388608</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">busy_timeout</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="s"><span class="pre">'float'</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1.0</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fsspec_db/sink.html#SQLiteSinkOptions"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fsspec_db.sink.SQLiteSinkOptions" title="Link to this definition">¶</a></dt>
-<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<span class="sig-prename descclassname"><span class="pre">fsspec_db.sink.</span></span><span class="sig-name descname"><span class="pre">SQLiteSinkOptions</span></span><a class="headerlink" href="#fsspec_db.sink.SQLiteSinkOptions" title="Link to this definition">¶</a></dt>
+<dd><p>alias of <a class="reference internal" href="#fsspec_db.sink.DatabaseSinkOptions" title="fsspec_db.sink.DatabaseSinkOptions"><code class="xref py py-class docutils literal notranslate"><span class="pre">DatabaseSinkOptions</span></code></a></p>
 </dd></dl>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="fsspec_db.sink.SQLiteTableSink">
 <em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">fsspec_db.sink.</span></span><span class="sig-name descname"><span class="pre">SQLiteTableSink</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">database</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">PathLike</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">table</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fsspec_db/sink.html#SQLiteTableSink"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fsspec_db.sink.SQLiteTableSink" title="Link to this definition">¶</a></dt>
-<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">_TableSink</span></code></p>
 <p>A DataSink for one managed table in a SQLite file’s main schema.</p>
-<dl class="py method">
-<dt class="sig sig-object py" id="fsspec_db.sink.SQLiteTableSink.resolve">
-<span class="sig-name descname"><span class="pre">resolve</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">token</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#fsspec_db.sink.SQLiteRecoveryToken" title="fsspec_db.sink.SQLiteRecoveryToken"><span class="pre">SQLiteRecoveryToken</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#fsspec_db.sink.SQLitePublicationReceipt" title="fsspec_db.sink.SQLitePublicationReceipt"><span class="pre">SQLitePublicationReceipt</span></a></span></span><a class="reference internal" href="../../_modules/fsspec_db/sink.html#SQLiteTableSink.resolve"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fsspec_db.sink.SQLiteTableSink.resolve" title="Link to this definition">¶</a></dt>
-<dd><p>Read a durable commit marker; absence raises unknown_outcome.</p>
 </dd></dl>
 
-</dd></dl>
-
-<dl class="py class">
+<dl class="py attribute">
 <dt class="sig sig-object py" id="fsspec_db.sink.SQLiteTableWriter">
-<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">fsspec_db.sink.</span></span><span class="sig-name descname"><span class="pre">SQLiteTableWriter</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">native</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">schema</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Schema</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">options</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#fsspec_db.sink.SQLiteSinkOptions" title="fsspec_db.sink.SQLiteSinkOptions"><span class="pre">SQLiteSinkOptions</span></a></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/fsspec_db/sink.html#SQLiteTableWriter"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#fsspec_db.sink.SQLiteTableWriter" title="Link to this definition">¶</a></dt>
-<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
-<p>A DataWriter; pending rows remain in one transaction until publication.</p>
+<span class="sig-prename descclassname"><span class="pre">fsspec_db.sink.</span></span><span class="sig-name descname"><span class="pre">SQLiteTableWriter</span></span><a class="headerlink" href="#fsspec_db.sink.SQLiteTableWriter" title="Link to this definition">¶</a></dt>
+<dd><p>alias of <a class="reference internal" href="#fsspec_db.sink.DatabaseTableWriter" title="fsspec_db.sink.DatabaseTableWriter"><code class="xref py py-class docutils literal notranslate"><span class="pre">DatabaseTableWriter</span></code></a></p>
 </dd></dl>
 
 </section>
@@ -2751,6 +2887,9 @@ the result of <code class="docutils literal notranslate"><span class="pre">info(
     <a href="#fsspec_db.OdbcDatabaseFileSystem">OdbcDatabaseFileSystem</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
+    <a href="#fsspec_db.PostgresBatchReceipt">PostgresBatchReceipt</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
     <a href="#fsspec_db.PostgresDatabaseFileSystem">PostgresDatabaseFileSystem</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
@@ -2770,6 +2909,21 @@ the result of <code class="docutils literal notranslate"><span class="pre">info(
   </li>
   <li class="fd-toc-item" data-depth="3">
     <a href="#fsspec_db.PostgresDatabaseFileSystem.unstrip_protocol">PostgresDatabaseFileSystem.unstrip_protocol()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#fsspec_db.PostgresPublicationReceipt">PostgresPublicationReceipt</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#fsspec_db.PostgresRecoveryToken">PostgresRecoveryToken</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#fsspec_db.PostgresSinkOptions">PostgresSinkOptions</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#fsspec_db.PostgresTableSink">PostgresTableSink</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#fsspec_db.PostgresTableWriter">PostgresTableWriter</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#fsspec_db.PyDatabaseFileSystem">PyDatabaseFileSystem</a>
@@ -2860,9 +3014,6 @@ the result of <code class="docutils literal notranslate"><span class="pre">info(
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#fsspec_db.SQLiteTableSink">SQLiteTableSink</a>
-  </li>
-  <li class="fd-toc-item" data-depth="3">
-    <a href="#fsspec_db.SQLiteTableSink.resolve">SQLiteTableSink.resolve()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#fsspec_db.SQLiteTableWriter">SQLiteTableWriter</a>
@@ -2988,6 +3139,39 @@ the result of <code class="docutils literal notranslate"><span class="pre">info(
     <a href="#sqlite-table-sink">SQLite Table Sink</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
+    <a href="#fsspec_db.sink.DatabaseBatchReceipt">DatabaseBatchReceipt</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#fsspec_db.sink.DatabasePublicationReceipt">DatabasePublicationReceipt</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#fsspec_db.sink.DatabaseRecoveryToken">DatabaseRecoveryToken</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#fsspec_db.sink.DatabaseSinkOptions">DatabaseSinkOptions</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#fsspec_db.sink.DatabaseTableWriter">DatabaseTableWriter</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#fsspec_db.sink.PostgresBatchReceipt">PostgresBatchReceipt</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#fsspec_db.sink.PostgresPublicationReceipt">PostgresPublicationReceipt</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#fsspec_db.sink.PostgresRecoveryToken">PostgresRecoveryToken</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#fsspec_db.sink.PostgresSinkOptions">PostgresSinkOptions</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#fsspec_db.sink.PostgresTableSink">PostgresTableSink</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#fsspec_db.sink.PostgresTableWriter">PostgresTableWriter</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
     <a href="#fsspec_db.sink.SQLiteBatchReceipt">SQLiteBatchReceipt</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
@@ -3001,9 +3185,6 @@ the result of <code class="docutils literal notranslate"><span class="pre">info(
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#fsspec_db.sink.SQLiteTableSink">SQLiteTableSink</a>
-  </li>
-  <li class="fd-toc-item" data-depth="3">
-    <a href="#fsspec_db.sink.SQLiteTableSink.resolve">SQLiteTableSink.resolve()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#fsspec_db.sink.SQLiteTableWriter">SQLiteTableWriter</a>

@@ -220,17 +220,18 @@ to preserve existing rows.</p>
 </section>
 <section id="data-source-and-sink-urls">
 <h2>Data-source and sink URLs<a class="headerlink" href="#data-source-and-sink-urls" title="Link to this heading">¶</a></h2>
-<p>With fsspec-data’s source/sink registry installed, SQLite is discovered through
-<code class="docutils literal notranslate"><span class="pre">fsspec_data.sources</span></code> and <code class="docutils literal notranslate"><span class="pre">fsspec_data.sinks</span></code> entry points:</p>
+<p>The fsspec-data registry discovers SQLite and PostgreSQL through
+<code class="docutils literal notranslate"><span class="pre">fsspec_data.sources</span></code> and <code class="docutils literal notranslate"><span class="pre">fsspec_data.sinks</span></code> entry points.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">fsspec_data</span><span class="w"> </span><span class="kn">import</span> <span class="n">open_source</span><span class="p">,</span> <span class="n">open_sink</span>
 
 <span class="n">source</span><span class="p">,</span> <span class="n">path</span> <span class="o">=</span> <span class="n">open_source</span><span class="p">(</span><span class="s2">"db+sqlite://app.db/main/orders"</span><span class="p">)</span>
 <span class="n">sink</span> <span class="o">=</span> <span class="n">open_sink</span><span class="p">(</span><span class="s2">"db+sqlite://app.db/main/orders"</span><span class="p">)</span>
+<span class="n">pg_sink</span> <span class="o">=</span> <span class="n">open_sink</span><span class="p">(</span><span class="s2">"db+postgresql://localhost/app/public/orders"</span><span class="p">)</span>
 </pre></div>
 </div>
 <p>Sink URLs use logical table names without an encoding suffix. The sink can target
-a table that does not exist yet; opening a create writer performs creation. Writer
-options accept <code class="docutils literal notranslate"><span class="pre">SQLiteSinkOptions</span></code> or a mapping with the same fields.</p>
+a new table and publish it on commit. See the <a class="reference internal" href="docs/src/sqlite-sink.html"><span class="std std-doc">SQLite sink reference</span></a>
+and <a class="reference internal" href="docs/src/sql-backends.html#publish-arrow-batches-to-postgresql"><span class="std std-ref">PostgreSQL batch example</span></a>.</p>
 </section>
 </section>
 

@@ -164,6 +164,9 @@
   <li class="fd-toc-item" data-depth="1">
     <a href="#read-and-write-an-existing-relation">Read and write an existing relation</a>
   </li>
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#publish-arrow-batches-to-postgresql">Publish Arrow batches to PostgreSQL</a>
+  </li>
 </ul>
 </div>
   </div>
@@ -256,6 +259,57 @@ to replace its rows. Cast unsupported specialized types in SQL before reading.
 Consult <a class="reference internal" href="backends.html"><span class="std std-doc">Backend configuration and types</span></a> for placeholders,
 metadata exclusions, and native Arrow mappings.</p>
 </section>
+<section id="publish-arrow-batches-to-postgresql">
+<h2>Publish Arrow batches to PostgreSQL<a class="headerlink" href="#publish-arrow-batches-to-postgresql" title="Link to this heading">¶</a></h2>
+<p>Choose an existing schema where the writer can create tables. Give the sink a
+logical table name. Both <code class="docutils literal notranslate"><span class="pre">db+postgresql</span></code> and <code class="docutils literal notranslate"><span class="pre">db+postgres</span></code> work with the
+fsspec-data registry.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">pyarrow</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pa</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fsspec_data</span><span class="w"> </span><span class="kn">import</span> <span class="n">open_sink</span><span class="p">,</span> <span class="n">open_source</span>
+
+<span class="n">url</span> <span class="o">=</span> <span class="s2">"db+postgresql://localhost/app/public/orders"</span>
+<span class="n">sink</span> <span class="o">=</span> <span class="n">open_sink</span><span class="p">(</span><span class="n">url</span><span class="p">)</span>
+<span class="n">batch</span> <span class="o">=</span> <span class="n">pa</span><span class="o">.</span><span class="n">record_batch</span><span class="p">({</span><span class="s2">"id"</span><span class="p">:</span> <span class="p">[</span><span class="mi">10</span><span class="p">,</span> <span class="mi">11</span><span class="p">],</span> <span class="s2">"amount"</span><span class="p">:</span> <span class="p">[</span><span class="mi">125</span><span class="p">,</span> <span class="mi">200</span><span class="p">]})</span>
+<span class="k">with</span> <span class="n">sink</span><span class="o">.</span><span class="n">open_writer</span><span class="p">(</span><span class="n">batch</span><span class="o">.</span><span class="n">schema</span><span class="p">)</span> <span class="k">as</span> <span class="n">writer</span><span class="p">:</span>
+    <span class="n">writer</span><span class="o">.</span><span class="n">write_batch</span><span class="p">(</span><span class="n">batch</span><span class="p">,</span> <span class="n">expected_position</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="s2">"orders-1"</span><span class="p">)</span>
+    <span class="n">receipt</span> <span class="o">=</span> <span class="n">writer</span><span class="o">.</span><span class="n">commit</span><span class="p">()</span>
+
+<span class="k">with</span> <span class="n">sink</span><span class="o">.</span><span class="n">open_writer</span><span class="p">(</span><span class="n">batch</span><span class="o">.</span><span class="n">schema</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"append"</span><span class="p">)</span> <span class="k">as</span> <span class="n">writer</span><span class="p">:</span>
+    <span class="n">writer</span><span class="o">.</span><span class="n">write_batch</span><span class="p">(</span><span class="n">batch</span><span class="p">,</span> <span class="n">expected_position</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="s2">"orders-1"</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">writer</span><span class="o">.</span><span class="n">position</span> <span class="o">==</span> <span class="n">receipt</span><span class="o">.</span><span class="n">progress</span> <span class="o">==</span> <span class="mi">2</span>
+    <span class="n">writer</span><span class="o">.</span><span class="n">finish</span><span class="p">()</span>
+
+<span class="n">source</span><span class="p">,</span> <span class="n">path</span> <span class="o">=</span> <span class="n">open_source</span><span class="p">(</span><span class="n">url</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">source</span><span class="o">.</span><span class="n">scan</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="o">.</span><span class="n">read_all</span><span class="p">()</span><span class="o">.</span><span class="n">num_rows</span> <span class="o">==</span> <span class="mi">2</span>
+</pre></div>
+</div>
+<p>For a connection URL with driver options, use
+<code class="docutils literal notranslate"><span class="pre">PostgresTableSink(dsn,</span> <span class="pre">&quot;public&quot;,</span> <span class="pre">&quot;orders&quot;)</span></code> from <code class="docutils literal notranslate"><span class="pre">fsspec_db</span></code>. Rust exposes
+<code class="docutils literal notranslate"><span class="pre">PostgresTableSink::new(dsn,</span> <span class="pre">schema,</span> <span class="pre">table)</span></code>. The writer accepts Boolean,
+integer, finite floating-point, string and binary Arrow columns. Unsigned
+64-bit values must fit PostgreSQL <code class="docutils literal notranslate"><span class="pre">bigint</span></code>. Identifiers are case sensitive
+and limited to 63 bytes.</p>
+<p>Use <code class="docutils literal notranslate"><span class="pre">create</span></code> for a new table, <code class="docutils literal notranslate"><span class="pre">append</span></code> for an incomplete table with the same
+Arrow schema, or <code class="docutils literal notranslate"><span class="pre">replace</span></code> to recreate a managed table with a new retry
+history. Replacement drops the old table in the transaction, including its
+indexes, grants and constraints. Keep writes under sink control. Direct SQL
+writes and triggers that change rows can invalidate the recorded position.
+Back up the three <code class="docutils literal notranslate"><span class="pre">__fsspec_sink_*</span></code> metadata tables with the data.</p>
+<p>A writer stages rows with PostgreSQL <code class="docutils literal notranslate"><span class="pre">COPY</span></code>. Each commit publishes the rows,
+position, retry receipts and publication marker together. <code class="docutils literal notranslate"><span class="pre">finish()</span></code> also marks
+the table complete. A clean context exit commits pending work. An exception
+or <code class="docutils literal notranslate"><span class="pre">close()</span></code> rolls it back. Use the same key, starting position and data to
+retry a batch. A stale writer must reopen the table before continuing.</p>
+<p>Save <code class="docutils literal notranslate"><span class="pre">writer.recovery_token</span></code> before publishing. If the connection drops during
+commit, use <code class="docutils literal notranslate"><span class="pre">sink.resolve(token)</span></code> to check for a durable receipt. An absent
+marker leaves the outcome unknown. A failed batch write to PostgreSQL rolls
+back the pending transaction. Reopen the writer and replay from the last
+published position.</p>
+<p>Pass <code class="docutils literal notranslate"><span class="pre">options={&quot;busy_timeout&quot;:</span> <span class="pre">1.0,</span> <span class="pre">&quot;max_batch_bytes&quot;:</span> <span class="pre">8388608}</span></code> to
+<code class="docutils literal notranslate"><span class="pre">open_writer</span></code> to set the lock wait in seconds and Arrow input limit in bytes.
+These defaults apply per writer. The minimum lock timeout is one millisecond.
+IPC and CSV conversion can allocate additional memory.</p>
+</section>
 </section>
 
 
@@ -296,6 +350,9 @@ metadata exclusions, and native Arrow mappings.</p>
   </li>
   <li class="fd-toc-item" data-depth="1">
     <a href="#read-and-write-an-existing-relation">Read and write an existing relation</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#publish-arrow-batches-to-postgresql">Publish Arrow batches to PostgreSQL</a>
   </li>
 </ul>
 

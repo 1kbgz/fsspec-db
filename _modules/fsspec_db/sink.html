@@ -571,7 +571,7 @@ window.runMermaid = runMermaid;</script>
 </nav>
       <div class="fd-prose">
   <h1>Source code for fsspec_db.sink</h1><div class="highlight"><pre>
-<span></span><span class="sd">"""Positioned Arrow writes to file-backed, sink-managed SQLite tables."""</span>
+<span></span><span class="sd">"""Positioned Arrow writes to sink-managed SQLite and PostgreSQL tables."""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
@@ -587,19 +587,19 @@ window.runMermaid = runMermaid;</script>
 <span class="n">_native</span> <span class="o">=</span> <span class="n">import_module</span><span class="p">(</span><span class="s2">".fsspec_db"</span><span class="p">,</span> <span class="n">__package__</span><span class="p">)</span>
 
 
-<div class="viewcode-block" id="SQLiteSinkOptions">
-<a class="viewcode-back" href="../../docs/src/api.html#fsspec_db.SQLiteSinkOptions">[docs]</a>
+<div class="viewcode-block" id="DatabaseSinkOptions">
+<a class="viewcode-back" href="../../docs/src/api.html#fsspec_db.DatabaseSinkOptions">[docs]</a>
 <span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<span class="k">class</span><span class="w"> </span><span class="nc">SQLiteSinkOptions</span><span class="p">:</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">DatabaseSinkOptions</span><span class="p">:</span>
     <span class="n">max_batch_bytes</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">8</span> <span class="o">*</span> <span class="mi">1024</span> <span class="o">*</span> <span class="mi">1024</span>
     <span class="n">busy_timeout</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.0</span></div>
 
 
 
-<div class="viewcode-block" id="SQLiteRecoveryToken">
-<a class="viewcode-back" href="../../docs/src/api.html#fsspec_db.SQLiteRecoveryToken">[docs]</a>
+<div class="viewcode-block" id="DatabaseRecoveryToken">
+<a class="viewcode-back" href="../../docs/src/api.html#fsspec_db.DatabaseRecoveryToken">[docs]</a>
 <span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<span class="k">class</span><span class="w"> </span><span class="nc">SQLiteRecoveryToken</span><span class="p">:</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">DatabaseRecoveryToken</span><span class="p">:</span>
     <span class="n">database</span><span class="p">:</span> <span class="nb">str</span>
     <span class="n">table</span><span class="p">:</span> <span class="nb">str</span>
     <span class="n">table_id</span><span class="p">:</span> <span class="nb">str</span>
@@ -607,10 +607,10 @@ window.runMermaid = runMermaid;</script>
 
 
 
-<div class="viewcode-block" id="SQLiteBatchReceipt">
-<a class="viewcode-back" href="../../docs/src/api.html#fsspec_db.SQLiteBatchReceipt">[docs]</a>
+<div class="viewcode-block" id="DatabaseBatchReceipt">
+<a class="viewcode-back" href="../../docs/src/api.html#fsspec_db.DatabaseBatchReceipt">[docs]</a>
 <span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<span class="k">class</span><span class="w"> </span><span class="nc">SQLiteBatchReceipt</span><span class="p">:</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">DatabaseBatchReceipt</span><span class="p">:</span>
     <span class="n">key</span><span class="p">:</span> <span class="nb">str</span>
     <span class="n">start</span><span class="p">:</span> <span class="nb">int</span>
     <span class="n">end</span><span class="p">:</span> <span class="nb">int</span>
@@ -618,21 +618,21 @@ window.runMermaid = runMermaid;</script>
 
 
 
-<div class="viewcode-block" id="SQLitePublicationReceipt">
-<a class="viewcode-back" href="../../docs/src/api.html#fsspec_db.SQLitePublicationReceipt">[docs]</a>
+<div class="viewcode-block" id="DatabasePublicationReceipt">
+<a class="viewcode-back" href="../../docs/src/api.html#fsspec_db.DatabasePublicationReceipt">[docs]</a>
 <span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<span class="k">class</span><span class="w"> </span><span class="nc">SQLitePublicationReceipt</span><span class="p">:</span>
-    <span class="n">recovery</span><span class="p">:</span> <span class="n">SQLiteRecoveryToken</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">DatabasePublicationReceipt</span><span class="p">:</span>
+    <span class="n">recovery</span><span class="p">:</span> <span class="n">DatabaseRecoveryToken</span>
     <span class="n">revision</span><span class="p">:</span> <span class="nb">int</span>
     <span class="n">progress</span><span class="p">:</span> <span class="nb">int</span>
     <span class="n">complete</span><span class="p">:</span> <span class="nb">bool</span></div>
 
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_publication</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SQLitePublicationReceipt</span><span class="p">:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_publication</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">DatabasePublicationReceipt</span><span class="p">:</span>
     <span class="n">data</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
-    <span class="n">data</span><span class="p">[</span><span class="s2">"recovery"</span><span class="p">]</span> <span class="o">=</span> <span class="n">SQLiteRecoveryToken</span><span class="p">(</span><span class="o">**</span><span class="n">data</span><span class="p">[</span><span class="s2">"recovery"</span><span class="p">])</span>
-    <span class="k">return</span> <span class="n">SQLitePublicationReceipt</span><span class="p">(</span><span class="o">**</span><span class="n">data</span><span class="p">)</span>
+    <span class="n">data</span><span class="p">[</span><span class="s2">"recovery"</span><span class="p">]</span> <span class="o">=</span> <span class="n">DatabaseRecoveryToken</span><span class="p">(</span><span class="o">**</span><span class="n">data</span><span class="p">[</span><span class="s2">"recovery"</span><span class="p">])</span>
+    <span class="k">return</span> <span class="n">DatabasePublicationReceipt</span><span class="p">(</span><span class="o">**</span><span class="n">data</span><span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_ipc</span><span class="p">(</span><span class="n">schema</span><span class="p">:</span> <span class="n">pa</span><span class="o">.</span><span class="n">Schema</span><span class="p">,</span> <span class="n">batch</span><span class="p">:</span> <span class="n">pa</span><span class="o">.</span><span class="n">RecordBatch</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bytes</span><span class="p">:</span>
@@ -643,42 +643,53 @@ window.runMermaid = runMermaid;</script>
     <span class="k">return</span> <span class="n">output</span><span class="o">.</span><span class="n">getvalue</span><span class="p">()</span><span class="o">.</span><span class="n">to_pybytes</span><span class="p">()</span>
 
 
-<div class="viewcode-block" id="SQLiteTableSink">
-<a class="viewcode-back" href="../../docs/src/api.html#fsspec_db.SQLiteTableSink">[docs]</a>
-<span class="k">class</span><span class="w"> </span><span class="nc">SQLiteTableSink</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""A DataSink for one managed table in a SQLite file's main schema."""</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">database</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">os</span><span class="o">.</span><span class="n">PathLike</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">table</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_native</span> <span class="o">=</span> <span class="n">_native</span><span class="o">.</span><span class="n">RustSqliteSink</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">fspath</span><span class="p">(</span><span class="n">database</span><span class="p">),</span> <span class="n">table</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">_TableSink</span><span class="p">:</span>
+    <span class="n">_native</span><span class="p">:</span> <span class="n">Any</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">open_writer</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">schema</span><span class="p">:</span> <span class="n">pa</span><span class="o">.</span><span class="n">Schema</span><span class="p">,</span>
         <span class="o">*</span><span class="p">,</span>
         <span class="n">mode</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"create"</span><span class="p">,</span> <span class="s2">"append"</span><span class="p">,</span> <span class="s2">"replace"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"create"</span><span class="p">,</span>
-        <span class="n">options</span><span class="p">:</span> <span class="n">SQLiteSinkOptions</span> <span class="o">|</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SQLiteTableWriter</span><span class="p">:</span>
+        <span class="n">options</span><span class="p">:</span> <span class="n">DatabaseSinkOptions</span> <span class="o">|</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">DatabaseTableWriter</span><span class="p">:</span>
         <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">options</span><span class="p">,</span> <span class="n">Mapping</span><span class="p">):</span>
-            <span class="n">options</span> <span class="o">=</span> <span class="n">SQLiteSinkOptions</span><span class="p">(</span><span class="o">**</span><span class="n">options</span><span class="p">)</span>
-        <span class="n">options</span> <span class="o">=</span> <span class="n">options</span> <span class="ow">or</span> <span class="n">SQLiteSinkOptions</span><span class="p">()</span>
+            <span class="n">options</span> <span class="o">=</span> <span class="n">DatabaseSinkOptions</span><span class="p">(</span><span class="o">**</span><span class="n">options</span><span class="p">)</span>
+        <span class="n">options</span> <span class="o">=</span> <span class="n">options</span> <span class="ow">or</span> <span class="n">DatabaseSinkOptions</span><span class="p">()</span>
         <span class="n">native</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_native</span><span class="o">.</span><span class="n">open_writer</span><span class="p">(</span><span class="n">_ipc</span><span class="p">(</span><span class="n">schema</span><span class="p">),</span> <span class="n">mode</span><span class="p">,</span> <span class="n">options</span><span class="o">.</span><span class="n">max_batch_bytes</span><span class="p">,</span> <span class="n">options</span><span class="o">.</span><span class="n">busy_timeout</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">SQLiteTableWriter</span><span class="p">(</span><span class="n">native</span><span class="p">,</span> <span class="n">schema</span><span class="p">,</span> <span class="n">options</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">DatabaseTableWriter</span><span class="p">(</span><span class="n">native</span><span class="p">,</span> <span class="n">schema</span><span class="p">,</span> <span class="n">options</span><span class="p">)</span>
 
-<div class="viewcode-block" id="SQLiteTableSink.resolve">
-<a class="viewcode-back" href="../../docs/src/api.html#fsspec_db.SQLiteTableSink.resolve">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">resolve</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">token</span><span class="p">:</span> <span class="n">SQLiteRecoveryToken</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SQLitePublicationReceipt</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">resolve</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">token</span><span class="p">:</span> <span class="n">DatabaseRecoveryToken</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">DatabasePublicationReceipt</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Read a durable commit marker; absence raises unknown_outcome."""</span>
-        <span class="k">return</span> <span class="n">_publication</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_native</span><span class="o">.</span><span class="n">resolve</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">asdict</span><span class="p">(</span><span class="n">token</span><span class="p">))))</span></div>
-</div>
+        <span class="k">return</span> <span class="n">_publication</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_native</span><span class="o">.</span><span class="n">resolve</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">asdict</span><span class="p">(</span><span class="n">token</span><span class="p">))))</span>
+
+
+<div class="viewcode-block" id="SQLiteTableSink">
+<a class="viewcode-back" href="../../docs/src/api.html#fsspec_db.SQLiteTableSink">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">SQLiteTableSink</span><span class="p">(</span><span class="n">_TableSink</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""A DataSink for one managed table in a SQLite file's main schema."""</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">database</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">os</span><span class="o">.</span><span class="n">PathLike</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">table</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_native</span> <span class="o">=</span> <span class="n">_native</span><span class="o">.</span><span class="n">RustSqliteSink</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">fspath</span><span class="p">(</span><span class="n">database</span><span class="p">),</span> <span class="n">table</span><span class="p">)</span></div>
 
 
 
-<div class="viewcode-block" id="SQLiteTableWriter">
-<a class="viewcode-back" href="../../docs/src/api.html#fsspec_db.SQLiteTableWriter">[docs]</a>
-<span class="k">class</span><span class="w"> </span><span class="nc">SQLiteTableWriter</span><span class="p">:</span>
+<div class="viewcode-block" id="PostgresTableSink">
+<a class="viewcode-back" href="../../docs/src/api.html#fsspec_db.PostgresTableSink">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">PostgresTableSink</span><span class="p">(</span><span class="n">_TableSink</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""A DataSink for a managed table in an existing PostgreSQL schema."""</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">dsn</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">schema</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">table</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_native</span> <span class="o">=</span> <span class="n">_native</span><span class="o">.</span><span class="n">RustPostgresSink</span><span class="p">(</span><span class="n">dsn</span><span class="p">,</span> <span class="n">schema</span><span class="p">,</span> <span class="n">table</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="DatabaseTableWriter">
+<a class="viewcode-back" href="../../docs/src/api.html#fsspec_db.DatabaseTableWriter">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">DatabaseTableWriter</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""A DataWriter; pending rows remain in one transaction until publication."""</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">native</span><span class="p">,</span> <span class="n">schema</span><span class="p">:</span> <span class="n">pa</span><span class="o">.</span><span class="n">Schema</span><span class="p">,</span> <span class="n">options</span><span class="p">:</span> <span class="n">SQLiteSinkOptions</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">native</span><span class="p">,</span> <span class="n">schema</span><span class="p">:</span> <span class="n">pa</span><span class="o">.</span><span class="n">Schema</span><span class="p">,</span> <span class="n">options</span><span class="p">:</span> <span class="n">DatabaseSinkOptions</span><span class="p">):</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_native</span> <span class="o">=</span> <span class="n">native</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_schema</span> <span class="o">=</span> <span class="n">schema</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_options</span> <span class="o">=</span> <span class="n">options</span>
@@ -697,21 +708,21 @@ window.runMermaid = runMermaid;</script>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_native</span><span class="o">.</span><span class="n">position</span>
 
     <span class="nd">@property</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">recovery_token</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SQLiteRecoveryToken</span><span class="p">:</span>
-        <span class="k">return</span> <span class="n">SQLiteRecoveryToken</span><span class="p">(</span><span class="o">**</span><span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_native</span><span class="o">.</span><span class="n">recovery_token</span><span class="p">))</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">recovery_token</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">DatabaseRecoveryToken</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">DatabaseRecoveryToken</span><span class="p">(</span><span class="o">**</span><span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_native</span><span class="o">.</span><span class="n">recovery_token</span><span class="p">))</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">write_batch</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">batch</span><span class="p">:</span> <span class="n">pa</span><span class="o">.</span><span class="n">RecordBatch</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">expected_position</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">key</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SQLiteBatchReceipt</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">write_batch</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">batch</span><span class="p">:</span> <span class="n">pa</span><span class="o">.</span><span class="n">RecordBatch</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">expected_position</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">key</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">DatabaseBatchReceipt</span><span class="p">:</span>
         <span class="k">if</span> <span class="n">batch</span><span class="o">.</span><span class="n">get_total_buffer_size</span><span class="p">()</span> <span class="o">&gt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">_options</span><span class="o">.</span><span class="n">max_batch_bytes</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"batch exceeds max_batch_bytes"</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">SQLiteBatchReceipt</span><span class="p">(</span><span class="o">**</span><span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_native</span><span class="o">.</span><span class="n">write_batch</span><span class="p">(</span><span class="n">_ipc</span><span class="p">(</span><span class="n">batch</span><span class="o">.</span><span class="n">schema</span><span class="p">,</span> <span class="n">batch</span><span class="p">),</span> <span class="n">expected_position</span><span class="p">,</span> <span class="n">key</span><span class="p">)))</span>
+        <span class="k">return</span> <span class="n">DatabaseBatchReceipt</span><span class="p">(</span><span class="o">**</span><span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_native</span><span class="o">.</span><span class="n">write_batch</span><span class="p">(</span><span class="n">_ipc</span><span class="p">(</span><span class="n">batch</span><span class="o">.</span><span class="n">schema</span><span class="p">,</span> <span class="n">batch</span><span class="p">),</span> <span class="n">expected_position</span><span class="p">,</span> <span class="n">key</span><span class="p">)))</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">flush</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_native</span><span class="o">.</span><span class="n">flush</span><span class="p">()</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">commit</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SQLitePublicationReceipt</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">commit</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">DatabasePublicationReceipt</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">_publication</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_native</span><span class="o">.</span><span class="n">commit</span><span class="p">())</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">finish</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SQLitePublicationReceipt</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">finish</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">DatabasePublicationReceipt</span><span class="p">:</span>
         <span class="n">receipt</span> <span class="o">=</span> <span class="n">_publication</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_native</span><span class="o">.</span><span class="n">finish</span><span class="p">())</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_closed</span> <span class="o">=</span> <span class="kc">True</span>
         <span class="k">return</span> <span class="n">receipt</span>
@@ -723,7 +734,7 @@ window.runMermaid = runMermaid;</script>
     <span class="k">def</span><span class="w"> </span><span class="nf">close</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">abort</span><span class="p">()</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">resolve</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">retry</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SQLitePublicationReceipt</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">resolve</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">retry</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">DatabasePublicationReceipt</span><span class="p">:</span>
         <span class="n">receipt</span> <span class="o">=</span> <span class="n">_publication</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_native</span><span class="o">.</span><span class="n">resolve</span><span class="p">(</span><span class="n">retry</span><span class="p">))</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_closed</span> <span class="o">=</span> <span class="n">receipt</span><span class="o">.</span><span class="n">complete</span>
         <span class="k">return</span> <span class="n">receipt</span>
@@ -738,6 +749,13 @@ window.runMermaid = runMermaid;</script>
             <span class="bp">self</span><span class="o">.</span><span class="n">commit</span><span class="p">()</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">close</span><span class="p">()</span></div>
 
+
+
+<span class="n">SQLiteSinkOptions</span> <span class="o">=</span> <span class="n">PostgresSinkOptions</span> <span class="o">=</span> <span class="n">DatabaseSinkOptions</span>
+<span class="n">SQLiteBatchReceipt</span> <span class="o">=</span> <span class="n">PostgresBatchReceipt</span> <span class="o">=</span> <span class="n">DatabaseBatchReceipt</span>
+<span class="n">SQLiteRecoveryToken</span> <span class="o">=</span> <span class="n">PostgresRecoveryToken</span> <span class="o">=</span> <span class="n">DatabaseRecoveryToken</span>
+<span class="n">SQLitePublicationReceipt</span> <span class="o">=</span> <span class="n">PostgresPublicationReceipt</span> <span class="o">=</span> <span class="n">DatabasePublicationReceipt</span>
+<span class="n">SQLiteTableWriter</span> <span class="o">=</span> <span class="n">PostgresTableWriter</span> <span class="o">=</span> <span class="n">DatabaseTableWriter</span>
 </pre></div>
 
       </div>
