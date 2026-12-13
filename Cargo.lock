@@ -1075,7 +1075,7 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2 0.10.9",
- "sqlparser",
+ "sqlparser 0.63.0",
  "sqlx",
  "tokio",
  "uuid",
@@ -1092,7 +1092,7 @@ dependencies = [
  "pyo3",
  "serde",
  "serde_json",
- "sqlparser",
+ "sqlparser 0.64.0",
 ]
 
 [[package]]
@@ -3096,6 +3096,16 @@ dependencies = [
  "log",
  "recursive",
  "sqlparser_derive",
+]
+
+[[package]]
+name = "sqlparser"
+version = "0.64.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "92e0d273b4f8ddd14a35ed36862acbc9cc96cec578e36ee1881a9d42e0e0f2c8"
+dependencies = [
+ "log",
+ "recursive",
 ]
 
 [[package]]
