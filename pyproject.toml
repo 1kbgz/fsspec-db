@@ -2,7 +2,8 @@
 requires = [
     "hatchling",
     "hatch-rs>=0.6.1",
-    "fsspec-rs>=0.5.0,<0.6",
+    "fsspec-data>=0.15.0,<0.16",
+    "fsspec-rs>=0.6.0,<0.7",
 ]
 build-backend = "hatchling.build"
 
@@ -34,8 +35,8 @@ classifiers = [
 
 dependencies = [
     "fsspec",
-    "fsspec-data>=0.12.0,<0.15",
-    "fsspec-rs>=0.5.0,<0.6",
+    "fsspec-data>=0.15.0,<0.16",
+    "fsspec-rs>=0.6.0,<0.7",
     "pyarrow",
 ]
 
@@ -148,8 +149,8 @@ rustup show
 before-build = "cargo clean --manifest-path {package}/Cargo.toml && rm -f {package}/fsspec_db/*.so"
 environment = {PATH="$HOME/.cargo/bin:$PATH", CARGO_TERM_COLOR="always"}
 skip = "*i686* *musllinux*"
-# libfsspec comes from the fsspec_rs package the extension's rpath points at.
-repair-wheel-command = "auditwheel repair --exclude 'libfsspec.so*' -w {dest_dir} {wheel}"
+# The core wheels supply both shared registries.
+repair-wheel-command = "auditwheel repair --exclude 'libfsspec.so*' --exclude 'libfsspec_data.so*' -w {dest_dir} {wheel}"
 
 [tool.cibuildwheel.macos]
 environment = {PATH="$HOME/.cargo/bin:$PATH", CARGO_TERM_COLOR="always", MACOSX_DEPLOYMENT_TARGET="11.0"}
@@ -159,7 +160,7 @@ repair-wheel-command = "bash {project}/scripts/repair-macos-wheel.sh {delocate_a
 [tool.cibuildwheel.windows]
 environment = {PATH="$UserProfile\\.cargo\\bin;$PATH", CARGO_TERM_COLOR="always"}
 skip = "*win32 *arm64"
-repair-wheel-command = "delvewheel repair --exclude fsspec.dll -w {dest_dir} {wheel}"
+repair-wheel-command = "delvewheel repair --exclude fsspec.dll --exclude fsspec_data.dll -w {dest_dir} {wheel}"
 
 
 [tool.coverage.run]
@@ -187,16 +188,20 @@ module = "fsspec_db"
 path = "."
 env = { PYO3_BUILD_EXTENSION_MODULE = "1" }
 
-# libfsspec from the installed fsspec_rs package; the extension registers its protocols there.
+# The core wheels supply both shared registries.
 [[tool.hatch.build.hooks.hatch-rs.artifacts]]
 name = "fsspec"
 python-package = "fsspec_rs"
 
 [[tool.hatch.build.hooks.hatch-rs.artifacts]]
+name = "fsspec_data"
+python-package = "fsspec_data"
+
+[[tool.hatch.build.hooks.hatch-rs.artifacts]]
 name = "fsspec_db"
 manifest = "Cargo.toml"
 destination = "fsspec_db/{python_extension_name}"
-links = ["fsspec"]
+links = ["fsspec", "fsspec_data"]
 
 [tool.hatch.build.hooks.hatch-rs.artifacts.library-source-features]
 bundled = ["capi"]
