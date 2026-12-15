@@ -1,6 +1,7 @@
 from importlib import import_module
 
-# The extension links libfsspec from the fsspec_rs package, which puts its lib/ on the DLL path.
+# Load both shared libraries before the extension, including on Windows.
+import fsspec_data
 import fsspec_rs
 
 from .dialects import DEFAULT_DIALECTS, DialectRegistry, SqlDialect, register_dialect
