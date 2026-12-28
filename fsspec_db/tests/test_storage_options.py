@@ -41,3 +41,20 @@ def test_database_models_describe_ddl_and_introspection_settings(tmp_path):
     assert options.column_statistics == "exact"
     with pytest.raises((TypeError, ValueError), match="allow_ddl"):
         cls(database, allow_ddl="false")
+
+
+def test_odbc_forwards_explicitly_unset_credentials(monkeypatch):
+    import sys
+    from types import SimpleNamespace
+
+    received = {}
+
+    def connect(**options):
+        received.update(options)
+        return object()
+
+    monkeypatch.setitem(sys.modules, "arrow_odbc", SimpleNamespace(connect=connect))
+    cls = fsspec.get_filesystem_class("db+odbc")
+    cls(connection_string="Driver=Fake", user=None, password=None, skip_instance_cache=True)
+
+    assert received == {"connection_string": "Driver=Fake", "user": None, "password": None}

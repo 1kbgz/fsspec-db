@@ -163,15 +163,15 @@ class OdbcFileSystemOptions(_DatabaseOperationOptions):
     """ODBC connection settings and row batch size."""
 
     connection_string: str = field(repr=False, metadata={"json_schema_extra": {"writeOnly": True}})
-    user: str = ""
-    password: str = _secret("")
+    user: str | None = ""
+    password: str | None = _secret("")
     batch_size: int = 65535
 
     def __post_init__(self):
         super().__post_init__()
-        for name in ("connection_string", "user", "password"):
-            if not isinstance(getattr(self, name), str):
-                raise TypeError(f"{name} must be a string")
+        if not isinstance(self.connection_string, str):
+            raise TypeError("connection_string must be a string")
+        _check_optional_strings(self, "user", "password")
         if not isinstance(self.batch_size, int) or isinstance(self.batch_size, bool):
             raise TypeError("batch_size must be an integer")
 
