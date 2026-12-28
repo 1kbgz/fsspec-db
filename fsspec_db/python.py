@@ -11,6 +11,7 @@ import fsspec
 import pyarrow as pa
 from fsspec_data import DEFAULT_REGISTRY
 
+from ._storage_options import DatabaseFileSystemOptions, validate_options
 from .describe import DatabaseDataSource
 from .dialects import DEFAULT_DIALECTS
 from .spec import AbstractDatabase, DatabaseDdlMixin, DeferredDatabaseFile, IntrospectionCacheMixin, _validate_open_mode
@@ -62,9 +63,11 @@ class PyDatabaseFileSystem(DatabaseDataSource, DatabaseDdlMixin, IntrospectionCa
     """
 
     protocol = "db+python"
+    storage_options_type = DatabaseFileSystemOptions
     root_marker = "/"
 
     def __init__(self, db: AbstractDatabase, **storage_options: Any) -> None:
+        validate_options(DatabaseFileSystemOptions, storage_options, db=db)
         super().__init__(**storage_options)
         self.db = db
         self._dialect = DEFAULT_DIALECTS.get(db.dialect())

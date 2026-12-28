@@ -6,6 +6,7 @@ import fsspec
 import pyarrow as pa
 
 from . import _information_schema
+from ._storage_options import DuckDBFileSystemOptions, validate_options
 from .python import PyDatabaseFileSystem
 from .spec import AbstractDatabase, IndexInfo
 
@@ -70,6 +71,7 @@ class DuckDBDatabase(AbstractDatabase):
 
 class DuckDBDatabaseFileSystem(PyDatabaseFileSystem):
     protocol = "db+duckdb"
+    storage_options_type = DuckDBFileSystemOptions
 
     @classmethod
     def _strip_protocol(cls, path: Any) -> Any:
@@ -83,6 +85,7 @@ class DuckDBDatabaseFileSystem(PyDatabaseFileSystem):
         return {} if database is None else {"database": database}
 
     def __init__(self, database: str = ":memory:", *, connection: Any = None, **storage_options: Any) -> None:
+        validate_options(self.storage_options_type, storage_options, database=database, connection=connection)
         super().__init__(DuckDBDatabase(database, connection=connection), **storage_options)
         self.database = database
 

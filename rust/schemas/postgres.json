@@ -1,0 +1,58 @@
+{
+  "type": "object",
+  "description": "Options supplement the database location in the URL.",
+  "properties": {
+    "dsn": {
+      "type": "string",
+      "writeOnly": true
+    },
+    "url": {
+      "type": "string",
+      "writeOnly": true
+    },
+    "host": {
+      "type": "string"
+    },
+    "port": {
+      "type": "string"
+    },
+    "database": {
+      "type": "string"
+    },
+    "dbname": {
+      "type": "string",
+      "description": "Alias for database."
+    },
+    "user": {
+      "type": "string"
+    },
+    "username": {
+      "type": "string",
+      "description": "Alias for user."
+    },
+    "password": {
+      "type": "string",
+      "writeOnly": true
+    },
+    "min_connections": {
+      "type": "string",
+      "description": "Minimum pool size as a nonnegative integer."
+    },
+    "min_pool_size": {
+      "type": "string",
+      "description": "Alias for min_connections."
+    },
+    "max_connections": {
+      "type": "string",
+      "description": "Maximum pool size as a positive integer."
+    },
+    "max_pool_size": {
+      "type": "string",
+      "description": "Alias for max_connections."
+    },
+    "sslmode": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false
+}
