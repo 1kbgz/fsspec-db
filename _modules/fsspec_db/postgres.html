@@ -580,6 +580,7 @@ window.runMermaid = runMermaid;</script>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">fsspec</span>
 
+<span class="kn">from</span><span class="w"> </span><span class="nn">._storage_options</span><span class="w"> </span><span class="kn">import</span> <span class="n">PostgresFileSystemOptions</span><span class="p">,</span> <span class="n">validate_options</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.describe</span><span class="w"> </span><span class="kn">import</span> <span class="n">DatabaseDataSource</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.spec</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">DatabaseDdlMixin</span><span class="p">,</span>
@@ -602,6 +603,7 @@ window.runMermaid = runMermaid;</script>
 <span class="w">    </span><span class="sd">"""PostgreSQL-backed fsspec filesystem registered as ``db+postgresql``."""</span>
 
     <span class="n">protocol</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"db+postgresql"</span><span class="p">,</span> <span class="s2">"db+postgres"</span><span class="p">)</span>
+    <span class="n">storage_options_type</span> <span class="o">=</span> <span class="n">PostgresFileSystemOptions</span>
     <span class="n">root_marker</span> <span class="o">=</span> <span class="s2">"/"</span>
 
     <span class="nd">@classmethod</span>
@@ -621,6 +623,7 @@ window.runMermaid = runMermaid;</script>
         <span class="k">return</span> <span class="p">{</span><span class="s2">"dsn"</span><span class="p">:</span> <span class="n">dsn</span><span class="p">}</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">dsn</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="o">**</span><span class="n">storage_options</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">validate_options</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">storage_options_type</span><span class="p">,</span> <span class="n">storage_options</span><span class="p">,</span> <span class="n">dsn</span><span class="o">=</span><span class="n">dsn</span><span class="p">)</span>
         <span class="n">url</span> <span class="o">=</span> <span class="n">storage_options</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"url"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
         <span class="n">option_source</span> <span class="o">=</span> <span class="n">_dsn_from_options</span><span class="p">(</span><span class="n">storage_options</span><span class="p">)</span>
         <span class="n">pool_options</span> <span class="o">=</span> <span class="n">_pool_options_from_options</span><span class="p">(</span><span class="n">storage_options</span><span class="p">)</span>

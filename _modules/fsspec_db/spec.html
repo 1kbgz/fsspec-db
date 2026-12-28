@@ -582,6 +582,7 @@ window.runMermaid = runMermaid;</script>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">fsspec</span>
 
+<span class="kn">from</span><span class="w"> </span><span class="nn">._storage_options</span><span class="w"> </span><span class="kn">import</span> <span class="n">DatabaseFileSystemOptions</span><span class="p">,</span> <span class="n">validate_options</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.describe</span><span class="w"> </span><span class="kn">import</span> <span class="n">DatabaseDataSource</span>
 
 <span class="n">_rust</span> <span class="o">=</span> <span class="n">import_module</span><span class="p">(</span><span class="s2">".fsspec_db"</span><span class="p">,</span> <span class="n">__package__</span><span class="p">)</span>
@@ -906,9 +907,11 @@ window.runMermaid = runMermaid;</script>
 <span class="w">    </span><span class="sd">"""fsspec filesystem adapter for an :class:`AbstractDatabase` implementation."""</span>
 
     <span class="n">protocol</span> <span class="o">=</span> <span class="s2">"db"</span>
+    <span class="n">storage_options_type</span> <span class="o">=</span> <span class="n">DatabaseFileSystemOptions</span>
     <span class="n">root_marker</span> <span class="o">=</span> <span class="s2">"/"</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">db</span><span class="p">:</span> <span class="n">AbstractDatabase</span><span class="p">,</span> <span class="o">**</span><span class="n">storage_options</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">validate_options</span><span class="p">(</span><span class="n">DatabaseFileSystemOptions</span><span class="p">,</span> <span class="n">storage_options</span><span class="p">,</span> <span class="n">db</span><span class="o">=</span><span class="n">db</span><span class="p">)</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="o">**</span><span class="n">storage_options</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">db</span> <span class="o">=</span> <span class="n">db</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_rust</span> <span class="o">=</span> <span class="n">_rust</span><span class="o">.</span><span class="n">RustDatabaseFs</span><span class="p">(</span><span class="n">db</span><span class="p">)</span>
