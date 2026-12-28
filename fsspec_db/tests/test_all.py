@@ -256,8 +256,8 @@ def test_python_backend_conformance(filesystem_type):
     assert db.queries[-1] == "insert:main.users:append:1"
 
 
-@pytest.mark.parametrize("filesystem_type", [AbstractDatabaseFileSystem, PyDatabaseFileSystem])
-def test_python_backend_introspection_cache(filesystem_type):
+@pytest.fixture
+def counting_database():
     class CountingDatabase(MockDatabase):
         def __init__(self):
             super().__init__()
@@ -267,7 +267,12 @@ def test_python_backend_introspection_cache(filesystem_type):
             self.schema_reads += 1
             return super().list_schemas()
 
-    db = CountingDatabase()
+    return CountingDatabase()
+
+
+@pytest.mark.parametrize("filesystem_type", [AbstractDatabaseFileSystem, PyDatabaseFileSystem])
+def test_python_backend_introspection_cache(filesystem_type, counting_database):
+    db = counting_database
     fs = filesystem_type(db, max_paths=2, listings_expiry_time=60, skip_instance_cache=True)
 
     assert fs.ls("/", detail=False) == ["/main"]
@@ -287,29 +292,37 @@ def test_python_backend_introspection_cache(filesystem_type):
     assert db.schema_reads == 4
 
 
-def test_introspection_cache_expires_and_evicts(monkeypatch):
-    class CountingDatabase(MockDatabase):
-        def __init__(self):
-            super().__init__()
-            self.schema_reads = 0
-
-        def list_schemas(self):
-            self.schema_reads += 1
-            return super().list_schemas()
-
+def test_introspection_cache_expires(monkeypatch, counting_database):
     now = 100.0
     monkeypatch.setattr(fsspec_dircache.time, "time", lambda: now)
-    db = CountingDatabase()
-    fs = PyDatabaseFileSystem(db, max_paths=1, listings_expiry_time=10, skip_instance_cache=True)
+    db = counting_database
+    fs = PyDatabaseFileSystem(db, listings_expiry_time=10, skip_instance_cache=True)
 
     fs.ls("/")
+    now = 109.0
+    fs.ls("/")
+    assert db.schema_reads == 1
+
     now = 111.0
     fs.ls("/")
     assert db.schema_reads == 2
 
-    fs.ls("/main")
+
+def test_introspection_cache_evicts(counting_database):
+    db = counting_database
+    fs = PyDatabaseFileSystem(db, max_paths=1, skip_instance_cache=True)
+
     fs.ls("/")
-    assert db.schema_reads == 3
+    fs.ls("/")
+    assert db.schema_reads == 1
+
+    # Fill two other slots so the root is stale even with the released cache's
+    # lazy eviction.
+    fs.ls("/main")
+    fs.ls("/main/users")
+    reads_before_reload = db.schema_reads
+    fs.ls("/")
+    assert db.schema_reads == reads_before_reload + 1
 
 
 def test_native_filesystem_uses_introspection_cache(monkeypatch):
