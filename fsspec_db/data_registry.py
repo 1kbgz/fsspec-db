@@ -7,10 +7,11 @@ from urllib.parse import urlsplit
 from fsspec.core import url_to_fs
 from fsspec_data import DEFAULT_REGISTRY
 
-from .postgres import _URL_PREFIXES
+from ._storage_options import PostgresSinkStorageOptions, SQLiteSinkStorageOptions
+from .postgres import _URL_PREFIXES, PostgresDatabaseFileSystem
 from .sink import PostgresTableSink, SQLiteTableSink
 from .spec import _split_server_url
-from .sqlite import _split_url
+from .sqlite import SQLiteDatabaseFileSystem, _split_url
 
 
 def open_sqlite_source(url, options):
@@ -23,6 +24,7 @@ def open_sqlite_sink(url, options):
     configured = options.pop("database", None)
     if options:
         raise ValueError(f"unknown SQLite sink connection options: {', '.join(sorted(options))}")
+    SQLiteSinkStorageOptions(database=configured)
     if configured is not None:
         if database is not None and database != configured:
             raise ValueError("database option conflicts with the URL")
@@ -65,3 +67,9 @@ def open_postgres_sink(url, options):
     if DEFAULT_REGISTRY.from_path(table) is not None or table.endswith(".sql"):
         raise ValueError("PostgreSQL sink URL requires a logical table name without an encoding suffix")
     return PostgresTableSink(dsn, schema, table)
+
+
+open_sqlite_source.storage_options_type = SQLiteDatabaseFileSystem.storage_options_type  # ty: ignore[missing-attribute]
+open_postgres_source.storage_options_type = PostgresDatabaseFileSystem.storage_options_type  # ty: ignore[missing-attribute]
+open_sqlite_sink.storage_options_type = SQLiteSinkStorageOptions  # ty: ignore[missing-attribute]
+open_postgres_sink.storage_options_type = PostgresSinkStorageOptions  # ty: ignore[missing-attribute]

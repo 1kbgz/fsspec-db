@@ -39,6 +39,15 @@ pub struct DatabaseFsFactory {
 }
 
 impl DatabaseFsFactory {
+    /// Describes the string options accepted by this database factory.
+    pub fn storage_options_schema(&self) -> &'static str {
+        match self.backend {
+            Backend::Sqlite => include_str!("../schemas/sqlite.json"),
+            Backend::Postgres => include_str!("../schemas/postgres.json"),
+            Backend::MySql => include_str!("../schemas/mysql.json"),
+        }
+    }
+
     pub fn sqlite() -> Self {
         Self {
             backend: Backend::Sqlite,
@@ -280,6 +289,22 @@ fn unknown_option(protocol: &str, key: &str) -> FsError {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn storage_options_schema_describes_aliases_and_credentials() {
+        let all = factories();
+        let schema = |index: usize| -> serde_json::Value {
+            serde_json::from_str(all[index].1.storage_options_schema()).unwrap()
+        };
+        let sqlite = schema(0);
+        let postgres = schema(1);
+        assert_eq!(postgres, schema(2));
+        assert_eq!(sqlite["properties"]["path"]["type"], "string");
+        assert_eq!(postgres["properties"]["password"]["writeOnly"], true);
+        assert_eq!(postgres["properties"]["min_pool_size"]["type"], "string");
+        assert!(postgres["properties"].get("charset").is_none());
+        assert_eq!(schema(3)["properties"]["charset"]["type"], "string");
+    }
+
     use fsspec_rs::FileSystem;
 
     use super::*;

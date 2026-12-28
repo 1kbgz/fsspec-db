@@ -9,6 +9,7 @@ from urllib.parse import urlsplit
 
 import fsspec
 
+from ._storage_options import DatabaseFileSystemOptions, validate_options
 from .describe import DatabaseDataSource
 
 _rust = import_module(".fsspec_db", __package__)
@@ -292,9 +293,11 @@ class AbstractDatabaseFileSystem(DatabaseDataSource, DatabaseDdlMixin, Introspec
     """fsspec filesystem adapter for an :class:`AbstractDatabase` implementation."""
 
     protocol = "db"
+    storage_options_type = DatabaseFileSystemOptions
     root_marker = "/"
 
     def __init__(self, db: AbstractDatabase, **storage_options: Any) -> None:
+        validate_options(DatabaseFileSystemOptions, storage_options, db=db)
         super().__init__(**storage_options)
         self.db = db
         self._rust = _rust.RustDatabaseFs(db)

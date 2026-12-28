@@ -7,6 +7,7 @@ from urllib.parse import quote, urlencode
 
 import fsspec
 
+from ._storage_options import PostgresFileSystemOptions, validate_options
 from .describe import DatabaseDataSource
 from .spec import (
     DatabaseDdlMixin,
@@ -27,6 +28,7 @@ class PostgresDatabaseFileSystem(DatabaseDataSource, DatabaseDdlMixin, Introspec
     """PostgreSQL-backed fsspec filesystem registered as ``db+postgresql``."""
 
     protocol = ("db+postgresql", "db+postgres")
+    storage_options_type = PostgresFileSystemOptions
     root_marker = "/"
 
     @classmethod
@@ -46,6 +48,7 @@ class PostgresDatabaseFileSystem(DatabaseDataSource, DatabaseDdlMixin, Introspec
         return {"dsn": dsn}
 
     def __init__(self, dsn: str | None = None, **storage_options: Any) -> None:
+        validate_options(self.storage_options_type, storage_options, dsn=dsn)
         url = storage_options.pop("url", None)
         option_source = _dsn_from_options(storage_options)
         pool_options = _pool_options_from_options(storage_options)

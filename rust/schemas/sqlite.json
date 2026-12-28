@@ -1,0 +1,19 @@
+{
+  "type": "object",
+  "description": "Options supplement the database location in the URL.",
+  "properties": {
+    "database": {
+      "type": "string"
+    },
+    "path": {
+      "type": "string",
+      "description": "Alias for database."
+    },
+    "url": {
+      "type": "string",
+      "description": "Alias for database.",
+      "writeOnly": true
+    }
+  },
+  "additionalProperties": false
+}

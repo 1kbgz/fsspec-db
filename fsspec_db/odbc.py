@@ -6,6 +6,7 @@ import fsspec
 import pyarrow as pa
 
 from . import _information_schema
+from ._storage_options import OdbcFileSystemOptions, validate_options
 from .python import PyDatabaseFileSystem
 from .spec import AbstractDatabase
 
@@ -60,8 +61,10 @@ class OdbcDatabase(AbstractDatabase):
 
 class OdbcDatabaseFileSystem(PyDatabaseFileSystem):
     protocol = "db+odbc"
+    storage_options_type = OdbcFileSystemOptions
 
     def __init__(self, connection_string: str, **storage_options: Any) -> None:
+        validate_options(self.storage_options_type, storage_options, connection_string=connection_string)
         options = {key: storage_options.pop(key) for key in ("user", "password", "batch_size") if key in storage_options}
         super().__init__(OdbcDatabase(connection_string, **options), **storage_options)
 

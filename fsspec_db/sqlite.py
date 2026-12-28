@@ -6,6 +6,7 @@ from typing import Any
 
 import fsspec
 
+from ._storage_options import SQLiteFileSystemOptions, validate_options
 from .describe import DatabaseDataSource
 from .spec import (
     DatabaseDdlMixin,
@@ -27,6 +28,7 @@ class SQLiteDatabaseFileSystem(DatabaseDataSource, DatabaseDdlMixin, Introspecti
     """
 
     protocol = ("db+sqlite",)
+    storage_options_type = SQLiteFileSystemOptions
     root_marker = "/"
 
     @classmethod
@@ -48,6 +50,7 @@ class SQLiteDatabaseFileSystem(DatabaseDataSource, DatabaseDdlMixin, Introspecti
         return {} if database is None else {"database": database}
 
     def __init__(self, database: str | None = None, **storage_options: Any) -> None:
+        validate_options(self.storage_options_type, storage_options, database=database)
         source = database or storage_options.pop("path", None) or storage_options.pop("url", None)
         if source is None:
             raise ValueError("SQLiteDatabaseFileSystem requires a database path or URL")

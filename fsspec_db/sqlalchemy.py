@@ -5,6 +5,7 @@ from typing import Any
 import fsspec
 import pyarrow as pa
 
+from ._storage_options import SQLAlchemyFileSystemOptions
 from .python import PyDatabaseFileSystem
 from .spec import AbstractDatabase, ColumnInfo, ConstraintInfo, IndexInfo, RelationInfo, SchemaInfo
 
@@ -117,8 +118,10 @@ class SQLAlchemyDatabase(AbstractDatabase):
 
 class SQLAlchemyDatabaseFileSystem(PyDatabaseFileSystem):
     protocol = "db+sqlalchemy"
+    storage_options_type = SQLAlchemyFileSystemOptions
 
     def __init__(self, url: str | None = None, *, engine: Any = None, **storage_options: Any) -> None:
+        self.storage_options_type(url=url, engine=engine)
         super().__init__(SQLAlchemyDatabase(url, engine=engine, **storage_options))
 
 
